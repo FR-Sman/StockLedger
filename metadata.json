@@ -1,0 +1,6 @@
+{
+  "name": "KroyKhata",
+  "description": "Wholesale buyer purchase ledger to manage suppliers, orders, payments, dues, and one-tap local & cloud auto-backup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

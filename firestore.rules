@@ -1,0 +1,155 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidSupplier(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        isValidOptionalString(data, 'phone', 30) &&
+        isValidOptionalString(data, 'address', 160) &&
+        isValidOptionalString(data, 'category', 40) &&
+        isValidOptionalString(data, 'notes', 300) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPurchaseOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.supplierId is string && isValidId(data.supplierId) &&
+        data.supplierName is string && data.supplierName.size() >= 1 && data.supplierName.size() <= 80 &&
+        data.invoiceNo is string && data.invoiceNo.size() >= 1 && data.invoiceNo.size() <= 40 &&
+        data.itemSummary is string && data.itemSummary.size() >= 1 && data.itemSummary.size() <= 200 &&
+        data.quantity is int && data.quantity >= 1 && data.quantity <= 1000000 &&
+        data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 1000000000 &&
+        data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= data.totalAmount &&
+        data.status in ['PAID', 'PARTIAL', 'DUE'] &&
+        data.orderDateMillis is int && data.orderDateMillis > 0 &&
+        isValidOptionalString(data, 'notes', 300) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidPayment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.supplierId is string && isValidId(data.supplierId) &&
+        data.supplierName is string && data.supplierName.size() >= 1 && data.supplierName.size() <= 80 &&
+        (!( 'orderId' in data) || (data.orderId is string && data.orderId.size() <= 128)) &&
+        data.amount is number && data.amount > 0 && data.amount <= 1000000000 &&
+        data.method in ['CASH', 'BKASH', 'NAGAD', 'BANK', 'CHEQUE'] &&
+        isValidOptionalString(data, 'reference', 80) &&
+        data.paymentDateMillis is int && data.paymentDateMillis > 0 &&
+        isValidOptionalString(data, 'notes', 300) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBackupMeta(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 80 &&
+        data.supplierCount is int && data.supplierCount >= 0 && data.supplierCount <= 100000 &&
+        data.orderCount is int && data.orderCount >= 0 && data.orderCount <= 1000000 &&
+        data.paymentCount is int && data.paymentCount >= 0 && data.paymentCount <= 1000000 &&
+        data.totalVolume is number && data.totalVolume >= 0 &&
+        data.backupType in ['AUTO_CLOUD', 'MANUAL_CLOUD', 'LOCAL_EXPORT'] &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/suppliers/{supplierId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(supplierId);
+      allow create: if isOwner(userId) &&
+        isValidId(supplierId) &&
+        incoming().keys().hasAll(['userId', 'name', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'phone', 'address', 'category', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidSupplier(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(supplierId) &&
+        isValidSupplier(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'category', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(supplierId);
+    }
+
+    match /users/{userId}/orders/{orderId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(orderId);
+      allow create: if isOwner(userId) &&
+        isValidId(orderId) &&
+        incoming().keys().hasAll(['userId', 'supplierId', 'supplierName', 'invoiceNo', 'itemSummary', 'quantity', 'totalAmount', 'paidAmount', 'status', 'orderDateMillis', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'supplierId', 'supplierName', 'invoiceNo', 'itemSummary', 'quantity', 'totalAmount', 'paidAmount', 'status', 'orderDateMillis', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidPurchaseOrder(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(orderId) &&
+        isValidPurchaseOrder(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['supplierId', 'supplierName', 'invoiceNo', 'itemSummary', 'quantity', 'totalAmount', 'paidAmount', 'status', 'orderDateMillis', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(orderId);
+    }
+
+    match /users/{userId}/payments/{paymentId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(paymentId);
+      allow create: if isOwner(userId) &&
+        isValidId(paymentId) &&
+        incoming().keys().hasAll(['userId', 'supplierId', 'supplierName', 'amount', 'method', 'paymentDateMillis', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'supplierId', 'supplierName', 'orderId', 'amount', 'method', 'reference', 'paymentDateMillis', 'notes', 'createdAt', 'updatedAt']) &&
+        isValidPayment(incoming(), userId);
+      allow update: if isOwner(userId) &&
+        isValidId(paymentId) &&
+        isValidPayment(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['supplierId', 'supplierName', 'orderId', 'amount', 'method', 'reference', 'paymentDateMillis', 'notes', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(paymentId);
+    }
+
+    match /users/{userId}/backups/{backupId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(backupId);
+      allow create: if isOwner(userId) &&
+        isValidId(backupId) &&
+        incoming().keys().hasAll(['userId', 'deviceLabel', 'supplierCount', 'orderCount', 'paymentCount', 'totalVolume', 'backupType', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'deviceLabel', 'supplierCount', 'orderCount', 'paymentCount', 'totalVolume', 'backupType', 'createdAt', 'updatedAt']) &&
+        isValidBackupMeta(incoming(), userId);
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(backupId);
+    }
+  }
+}
