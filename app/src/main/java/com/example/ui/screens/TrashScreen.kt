@@ -36,7 +36,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,8 +67,8 @@ fun TrashScreen(
   if (showDeleteDialog) {
     ConfirmActionDialog(
       title = "Delete permanently?",
-      message = "সিলেক্ট করা ${state.selectedTrashIds.size}টি এন্ট্রি স্থায়ীভাবে মুছে যাবে। আর ফেরত আনা যাবে না।",
-      confirmLabel = "Delete Forever",
+      message = "Delete ${state.selectedTrashIds.size} selected entries forever.",
+      confirmLabel = "Delete",
       isDanger = true,
       onConfirm = { onDeletePermanently(state.selectedTrashIds) },
       onDismiss = { showDeleteDialog = false },
@@ -78,9 +77,9 @@ fun TrashScreen(
 
   if (showClearAllDialog) {
     ConfirmActionDialog(
-      title = "Empty Recycle Bin?",
-      message = "Trash-এর সব ${state.trashedEntries.size}টি এন্ট্রি স্থায়ীভাবে মুছে যাবে।",
-      confirmLabel = "Empty Trash",
+      title = "Empty Trash?",
+      message = "Delete all ${state.trashedEntries.size} entries forever.",
+      confirmLabel = "Empty",
       isDanger = true,
       onConfirm = onClearAll,
       onDismiss = { showClearAllDialog = false },
@@ -90,7 +89,7 @@ fun TrashScreen(
   if (pendingSingleDeleteId != null) {
     ConfirmActionDialog(
       title = "Delete permanently?",
-      message = "এই এন্ট্রিটি স্থায়ীভাবে মুছে যাবে।",
+      message = "This action cannot be undone.",
       confirmLabel = "Delete",
       isDanger = true,
       onConfirm = { pendingSingleDeleteId?.let { onDeletePermanently(listOf(it)) } },
@@ -103,18 +102,18 @@ fun TrashScreen(
 
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 32.dp),
-    verticalArrangement = Arrangement.spacedBy(10.dp),
+    contentPadding = PaddingValues(14.dp),
+    verticalArrangement = Arrangement.spacedBy(8.dp),
   ) {
     if (state.trashedEntries.isNotEmpty()) {
       item(key = "trash_toolbar") {
         Surface(
-          shape = RoundedCornerShape(14.dp),
+          shape = RoundedCornerShape(10.dp),
           color = MaterialTheme.colorScheme.surface,
           border = BorderStroke(1.dp, colors.borderSubtle),
           modifier = Modifier.fillMaxWidth(),
         ) {
-          Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
               modifier = Modifier.fillMaxWidth(),
               verticalAlignment = Alignment.CenterVertically,
@@ -124,17 +123,16 @@ fun TrashScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                   .clickable(onClick = onToggleSelectAll)
-                  .padding(vertical = 4.dp, horizontal = 4.dp),
+                  .padding(4.dp),
               ) {
                 Icon(
-                  imageVector = if (allSelected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
-                  contentDescription = "Select all trash entries",
+                  if (allSelected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+                  contentDescription = "Select all",
                   tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
-                  text = if (state.selectedTrashIds.isEmpty()) "Select All (${state.trashedEntries.size})"
-                  else "${state.selectedTrashIds.size} Selected",
+                  text = if (state.selectedTrashIds.isEmpty()) "All (${state.trashedEntries.size})" else "${state.selectedTrashIds.size} selected",
                   style = MaterialTheme.typography.titleSmall,
                 )
               }
@@ -142,33 +140,28 @@ fun TrashScreen(
                 onClick = { showClearAllDialog = true },
                 modifier = Modifier.testTag("empty_trash_button"),
               ) {
-                Text("Empty Trash", color = colors.dangerText)
+                Text("Empty", color = colors.dangerText)
               }
             }
             if (state.selectedTrashIds.isNotEmpty()) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-              ) {
+              Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                   onClick = { onRestoreSelected(state.selectedTrashIds) },
-                  modifier = Modifier
-                    .weight(1f)
-                    .testTag("restore_selected_button"),
+                  shape = RoundedCornerShape(8.dp),
+                  modifier = Modifier.weight(1f).testTag("restore_selected_button"),
                 ) {
-                  Icon(Icons.Outlined.RestoreFromTrash, contentDescription = null, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Outlined.RestoreFromTrash, contentDescription = null, modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(6.dp))
                   Text("Restore")
                 }
                 OutlinedButton(
                   onClick = { showDeleteDialog = true },
+                  shape = RoundedCornerShape(8.dp),
                   colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.dangerText),
                   border = BorderStroke(1.dp, colors.dangerText),
-                  modifier = Modifier
-                    .weight(1f)
-                    .testTag("delete_selected_forever_button"),
+                  modifier = Modifier.weight(1f).testTag("delete_selected_forever_button"),
                 ) {
-                  Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(18.dp))
+                  Icon(Icons.Outlined.DeleteForever, contentDescription = null, modifier = Modifier.size(16.dp))
                   Spacer(Modifier.width(6.dp))
                   Text("Delete")
                 }
@@ -180,17 +173,12 @@ fun TrashScreen(
     }
 
     if (state.trashedEntries.isEmpty()) {
-      item(key = "trash_empty") {
-        EmptyLedgerCard(
-          title = "Recycle Bin খালি",
-          subtitle = "মুছে ফেলা এন্ট্রিগুলো এখানে জমা থাকবে এবং প্রয়োজনে Restore করা যাবে।",
-        )
-      }
+      item(key = "trash_empty") { EmptyLedgerCard(title = "Trash is empty") }
     } else {
       items(state.trashedEntries, key = { it.id }) { entry ->
         val selected = entry.id in state.selectedTrashIds
         Surface(
-          shape = RoundedCornerShape(14.dp),
+          shape = RoundedCornerShape(10.dp),
           color = if (selected) colors.selectedBg else MaterialTheme.colorScheme.surface,
           border = BorderStroke(1.dp, if (selected) colors.accentBorder else colors.borderSubtle),
           modifier = Modifier
@@ -201,26 +189,27 @@ fun TrashScreen(
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(horizontal = 12.dp, vertical = 10.dp),
+              .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             Icon(
-              imageVector = if (selected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
-              contentDescription = if (selected) "Selected" else "Not selected",
+              if (selected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
+              contentDescription = null,
               tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.width(10.dp))
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
               Text(
-                text = "${entry.receiptCode} • ${entry.supplier.ifBlank { "No supplier" }}",
-                style = MaterialTheme.typography.titleMedium,
+                text = "${entry.receiptCode} • ${entry.supplier.ifBlank { "Untitled" }}",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
               )
               Text(
                 text = "${entry.formattedDate} • ${formatMoney(entry.stats.finalTotal, symbol)}",
                 fontFamily = JetBrainsMono,
-                fontSize = 12.sp,
+                fontSize = 11.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
@@ -228,21 +217,13 @@ fun TrashScreen(
               onClick = { onRestoreSelected(listOf(entry.id)) },
               modifier = Modifier.testTag("trash_restore_${entry.id}"),
             ) {
-              Icon(
-                Icons.Outlined.RestoreFromTrash,
-                contentDescription = "Restore entry",
-                tint = colors.moneyText,
-              )
+              Icon(Icons.Outlined.RestoreFromTrash, contentDescription = "Restore", tint = colors.moneyText)
             }
             IconButton(
               onClick = { pendingSingleDeleteId = entry.id },
               modifier = Modifier.testTag("trash_delete_${entry.id}"),
             ) {
-              Icon(
-                Icons.Outlined.DeleteForever,
-                contentDescription = "Delete permanently",
-                tint = colors.dangerText,
-              )
+              Icon(Icons.Outlined.DeleteForever, contentDescription = "Delete", tint = colors.dangerText)
             }
           }
         }

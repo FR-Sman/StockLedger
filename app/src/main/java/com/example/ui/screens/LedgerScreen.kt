@@ -30,10 +30,10 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Checklist
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
@@ -84,8 +84,8 @@ fun LedgerScreen(
   if (pendingTrashId != null) {
     ConfirmActionDialog(
       title = "Move to Trash?",
-      message = "এই এন্ট্রি Trash-এ চলে যাবে। চাইলে পরে Restore করতে পারবেন।",
-      confirmLabel = "Move to Trash",
+      message = "Entry will be moved to Trash.",
+      confirmLabel = "Move",
       isDanger = true,
       onConfirm = { pendingTrashId?.let(onTrashEntry) },
       onDismiss = { pendingTrashId = null },
@@ -95,27 +95,25 @@ fun LedgerScreen(
   val entries = state.filteredLedgerEntries
   LazyColumn(
     modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 96.dp),
-    verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
+    contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 92.dp),
+    verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
   ) {
-    // Hero net summary card
-    item(key = "hero") {
-      HeroSummaryCard(
+    // Sleek flat white metric strip (no bulky hero card)
+    item(key = "summary_strip") {
+      CompactMetricStrip(
         entryCount = state.activeEntries.size,
         goodsTotal = state.heroGoodsTotal,
         expenseTotal = state.heroExpenseTotal,
         discountTotal = state.heroDiscountTotal,
         netTotal = state.heroNetTotal,
         currencySymbol = symbol,
-        compact = compact,
       )
     }
 
-    // Active supplier filter banner
     if (state.activeSupplierFilter != null) {
       item(key = "supplier_filter") {
         Surface(
-          shape = RoundedCornerShape(12.dp),
+          shape = RoundedCornerShape(8.dp),
           color = colors.accentSoft,
           border = BorderStroke(1.dp, colors.accentBorder),
           modifier = Modifier.fillMaxWidth(),
@@ -123,18 +121,13 @@ fun LedgerScreen(
           Row(
             modifier = Modifier
               .fillMaxWidth()
-              .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+              .padding(start = 12.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            Icon(
-              Icons.Outlined.FilterList,
-              contentDescription = null,
-              tint = colors.accentText,
-              modifier = Modifier.size(18.dp),
-            )
+            Icon(Icons.Outlined.FilterList, contentDescription = null, tint = colors.accentText, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(
-              text = "কোম্পানি: ${state.activeSupplierFilter}",
+              text = state.activeSupplierFilter,
               style = MaterialTheme.typography.titleSmall,
               color = colors.accentText,
               modifier = Modifier.weight(1f),
@@ -145,14 +138,14 @@ fun LedgerScreen(
               onClick = onClearSupplierFilter,
               modifier = Modifier.testTag("clear_supplier_filter_button"),
             ) {
-              Icon(Icons.Outlined.Close, contentDescription = "Clear supplier filter", tint = colors.accentText)
+              Icon(Icons.Outlined.Close, contentDescription = "Clear", tint = colors.accentText)
             }
           }
         }
       }
     }
 
-    // Search bar + Select button
+    // Flat search row + compact select icon button
     item(key = "search") {
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -162,52 +155,55 @@ fun LedgerScreen(
         OutlinedTextField(
           value = state.searchQuery,
           onValueChange = onSearchChange,
-          placeholder = { Text("কোম্পানি, মাল, #001 বা তারিখ খুঁজুন...") },
+          placeholder = { Text("Search...") },
           leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
           trailingIcon = {
             if (state.searchQuery.isNotEmpty()) {
               IconButton(onClick = { onSearchChange("") }) {
-                Icon(Icons.Outlined.Close, contentDescription = "Clear search")
+                Icon(Icons.Outlined.Close, contentDescription = "Clear")
               }
             }
           },
           singleLine = true,
-          shape = RoundedCornerShape(12.dp),
+          shape = RoundedCornerShape(10.dp),
           colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = MaterialTheme.colorScheme.surface,
             unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedBorderColor = colors.borderSubtle,
           ),
           modifier = Modifier
             .weight(1f)
             .testTag("ledger_search_input"),
         )
         if (!state.isSelectionMode && entries.isNotEmpty()) {
-          OutlinedButton(
-            onClick = onEnterSelectionMode,
-            shape = RoundedCornerShape(12.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
-            modifier = Modifier.testTag("enter_select_mode_button"),
+          Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, colors.borderSubtle),
           ) {
-            Icon(Icons.Rounded.Checklist, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(4.dp))
-            Text("Select")
+            IconButton(
+              onClick = onEnterSelectionMode,
+              modifier = Modifier
+                .size(52.dp)
+                .testTag("enter_select_mode_button"),
+            ) {
+              Icon(
+                Icons.Rounded.Checklist,
+                contentDescription = "Select",
+                tint = MaterialTheme.colorScheme.onSurface,
+              )
+            }
           }
         }
       }
     }
 
-    // Empty state
     if (entries.isEmpty()) {
       item(key = "empty") {
         val hasQuery = state.searchQuery.isNotBlank() || state.activeSupplierFilter != null
         EmptyLedgerCard(
-          title = if (hasQuery) "কোনো মিল পাওয়া যায়নি" else "আপনার ক্রয় খাতা খালি",
-          subtitle = if (hasQuery) {
-            "অন্য শব্দ দিয়ে খুঁজুন অথবা ফিল্টার পরিষ্কার করুন।"
-          } else {
-            "নতুন কেনার হিসাব লিখতে নিচের '+ New' বাটনে ট্যাপ করুন। সব ডেটা ফোনেই অফলাইনে সেভ থাকবে।"
-          },
-          actionLabel = if (hasQuery) "Clear Filter" else "নতুন এন্ট্রি যোগ করুন",
+          title = if (hasQuery) "No results" else "No entries",
+          actionLabel = if (hasQuery) "Clear" else "New Entry",
           onAction = if (hasQuery) {
             {
               onSearchChange("")
@@ -223,7 +219,7 @@ fun LedgerScreen(
         val isExpanded = state.expandedEntryId == entry.id
         val isEditing = state.editingEntryId == entry.id
         val isSelected = entry.id in state.selectedLedgerIds
-        LedgerEntryCard(
+        LedgerEntryRow(
           entry = entry,
           currencySymbol = symbol,
           compact = compact,
@@ -246,76 +242,74 @@ fun LedgerScreen(
 }
 
 @Composable
-private fun HeroSummaryCard(
+private fun CompactMetricStrip(
   entryCount: Int,
   goodsTotal: Double,
   expenseTotal: Double,
   discountTotal: Double,
   netTotal: Double,
   currencySymbol: String,
-  compact: Boolean,
 ) {
-  val primary = MaterialTheme.colorScheme.primary
-  val onPrimary = MaterialTheme.colorScheme.onPrimary
+  val colors = LedgerTokens.colors
   Surface(
-    shape = RoundedCornerShape(18.dp),
-    color = primary,
+    shape = RoundedCornerShape(12.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, colors.borderSubtle),
     modifier = Modifier.fillMaxWidth(),
   ) {
-    Column(
-      modifier = Modifier
-        .fillMaxWidth()
-        .padding(if (compact) 14.dp else 18.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
       Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top,
+        verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Column {
           Text(
-            text = "নিট সর্বমোট",
-            style = MaterialTheme.typography.labelLarge,
-            color = onPrimary.copy(alpha = 0.85f),
+            text = "NET TOTAL",
+            fontFamily = JetBrainsMono,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
             text = formatMoney(netTotal, currencySymbol),
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Bold,
-            fontSize = if (compact) 24.sp else 28.sp,
-            color = onPrimary,
+            fontSize = 24.sp,
+            color = MaterialTheme.colorScheme.onSurface,
           )
         }
         Surface(
-          shape = RoundedCornerShape(99.dp),
-          color = onPrimary.copy(alpha = 0.16f),
+          shape = RoundedCornerShape(8.dp),
+          color = colors.accentSoft,
+          border = BorderStroke(1.dp, colors.accentBorder),
         ) {
           Text(
-            text = "$entryCount এন্ট্রি",
-            style = MaterialTheme.typography.labelMedium,
-            color = onPrimary,
+            text = "$entryCount",
+            fontFamily = JetBrainsMono,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            color = colors.accentText,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
           )
         }
       }
-      Box(
+      HorizontalDivider(color = colors.borderSubtle)
+      Row(
         modifier = Modifier
           .fillMaxWidth()
-          .height(1.dp)
-          .background(onPrimary.copy(alpha = 0.18f)),
-      )
-      Row(
-        modifier = Modifier.fillMaxWidth(),
+          .padding(horizontal = 14.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        HeroSubStat("মালের মোট", formatMoney(goodsTotal, currencySymbol), onPrimary, Modifier.weight(1f))
-        HeroSubStat("অন্যান্য খরচ", formatMoney(expenseTotal, currencySymbol), onPrimary, Modifier.weight(1f))
-        HeroSubStat(
-          "মোট ছাড়",
+        MetricCell("Items", formatMoney(goodsTotal, currencySymbol), Modifier.weight(1f))
+        MetricCell("Expenses", formatMoney(expenseTotal, currencySymbol), Modifier.weight(1f))
+        MetricCell(
+          "Discount",
           if (discountTotal > 0.0) "−${formatMoney(discountTotal, currencySymbol)}" else formatMoney(0.0, currencySymbol),
-          onPrimary,
           Modifier.weight(1f),
+          valueColor = if (discountTotal > 0.0) colors.discountText else MaterialTheme.colorScheme.onSurfaceVariant,
         )
       }
     }
@@ -323,21 +317,25 @@ private fun HeroSummaryCard(
 }
 
 @Composable
-private fun HeroSubStat(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
-  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+private fun MetricCell(
+  label: String,
+  value: String,
+  modifier: Modifier = Modifier,
+  valueColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+  Column(modifier = modifier) {
     Text(
       text = label,
       style = MaterialTheme.typography.bodySmall,
-      color = color.copy(alpha = 0.78f),
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      fontSize = 11.sp,
     )
     Text(
       text = value,
       fontFamily = JetBrainsMono,
       fontWeight = FontWeight.SemiBold,
       fontSize = 13.sp,
-      color = color,
+      color = valueColor,
       maxLines = 1,
       overflow = TextOverflow.Ellipsis,
     )
@@ -346,7 +344,7 @@ private fun HeroSubStat(label: String, value: String, color: Color, modifier: Mo
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LedgerEntryCard(
+private fun LedgerEntryRow(
   entry: PurchaseEntry,
   currencySymbol: String,
   compact: Boolean,
@@ -367,7 +365,7 @@ private fun LedgerEntryCard(
   val stats = entry.stats
 
   Surface(
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(10.dp),
     color = if (isSelected) colors.selectedBg else MaterialTheme.colorScheme.surface,
     border = BorderStroke(
       width = if (isSelected || isExpanded) 1.5.dp else 1.dp,
@@ -382,111 +380,81 @@ private fun LedgerEntryCard(
         modifier = Modifier
           .fillMaxWidth()
           .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-          .padding(horizontal = 14.dp, vertical = if (compact) 10.dp else 13.dp),
+          .padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 11.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
         if (isSelectionMode) {
           Icon(
             imageVector = if (isSelected) Icons.Outlined.CheckBox else Icons.Outlined.CheckBoxOutlineBlank,
-            contentDescription = if (isSelected) "Selected" else "Not selected",
+            contentDescription = if (isSelected) "Selected" else "Unselected",
             tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(end = 10.dp),
+            modifier = Modifier.padding(end = 8.dp),
           )
         }
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-          ) {
-            Surface(
-              shape = RoundedCornerShape(6.dp),
-              color = colors.accentSoft,
-            ) {
-              Text(
-                text = entry.receiptCode,
-                fontFamily = JetBrainsMono,
-                fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
-                color = colors.accentText,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-              )
-            }
-            if (entry.hasRestoredDot) {
-              Surface(
-                shape = RoundedCornerShape(99.dp),
-                color = colors.dangerBg,
-              ) {
-                Row(
-                  verticalAlignment = Alignment.CenterVertically,
-                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                ) {
-                  Box(
-                    modifier = Modifier
-                      .size(6.dp)
-                      .clip(CircleShape)
-                      .background(colors.dangerText),
-                  )
-                  Spacer(Modifier.width(4.dp))
-                  Text(
-                    text = "Restored",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = colors.dangerText,
-                  )
-                }
-              }
-            }
-            Text(
-              text = entry.formattedDate,
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-            )
-          }
+        Surface(
+          shape = RoundedCornerShape(6.dp),
+          color = colors.mutedSurface,
+          border = BorderStroke(1.dp, colors.borderSubtle),
+        ) {
           Text(
-            text = entry.supplier.ifBlank { "কোম্পানির নাম লিখুন..." },
-            style = MaterialTheme.typography.titleMedium,
-            color = if (entry.supplier.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-          Text(
-            text = formatMoney(stats.finalTotal, currencySymbol),
+            text = entry.receiptCode,
             fontFamily = JetBrainsMono,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
-            color = colors.moneyText,
+            fontSize = 11.sp,
+            color = colors.accentText,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
           )
-          if (stats.discount > 0.0) {
-            Text(
-              text = "ছাড় ${formatMoney(stats.discount, currencySymbol)}",
-              fontSize = 10.sp,
-              color = colors.discountText,
-              fontFamily = JetBrainsMono,
-            )
-          }
         }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+          Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(
+              text = entry.supplier.ifBlank { "Untitled" },
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.SemiBold,
+              color = if (entry.supplier.isBlank()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f, fill = false),
+            )
+            if (entry.hasRestoredDot) {
+              Box(
+                modifier = Modifier
+                  .size(6.dp)
+                  .clip(CircleShape)
+                  .background(colors.dangerText),
+              )
+            }
+          }
+          Text(
+            text = entry.formattedDate,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 11.sp,
+          )
+        }
+        Text(
+          text = formatMoney(stats.finalTotal, currencySymbol),
+          fontFamily = JetBrainsMono,
+          fontWeight = FontWeight.Bold,
+          fontSize = 14.sp,
+          color = colors.moneyText,
+        )
         if (!isSelectionMode) {
-          Spacer(Modifier.width(4.dp))
           Icon(
             imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-            contentDescription = if (isExpanded) "Collapse" else "Expand",
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+              .padding(start = 2.dp)
+              .size(20.dp),
           )
         }
       }
 
       AnimatedVisibility(visible = isExpanded) {
         Column {
-          Box(
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(1.dp)
-              .background(colors.borderSubtle),
-          )
+          HorizontalDivider(color = colors.borderSubtle)
           if (isEditing) {
             EntryEditSection(
               entry = entry,

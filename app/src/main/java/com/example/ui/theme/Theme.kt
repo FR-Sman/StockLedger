@@ -12,13 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 enum class AccentPreset(val key: String, val label: String, val previewHex: Long) {
-  FOREST("forest", "Forest", 0xFF0F5132),
-  INDIGO("indigo", "Indigo", 0xFF1E3A8A),
-  CLAY("terracotta", "Clay", 0xFF9A3412);
+  COBALT("cobalt", "Cobalt", 0xFF2563EB),
+  SLATE("slate", "Slate", 0xFF0F172A),
+  TEAL("teal", "Teal", 0xFF0D9488);
 
   companion object {
     fun fromKey(raw: String?): AccentPreset =
-      entries.firstOrNull { it.key == raw } ?: FOREST
+      entries.firstOrNull { it.key == raw } ?: COBALT
   }
 }
 
@@ -45,9 +45,9 @@ data class LedgerSemanticColors(
 
 val LocalLedgerColors = staticCompositionLocalOf {
   LedgerSemanticColors(
-    accentSoft = ForestLightSoft,
-    accentBorder = ForestLightBorder,
-    accentText = ForestLight,
+    accentSoft = CobaltLightSoft,
+    accentBorder = CobaltLightBorder,
+    accentText = CobaltLight,
     moneyBg = MoneyBgLight,
     moneyBorder = MoneyBorderLight,
     moneyText = MoneyTextLight,
@@ -58,34 +58,34 @@ val LocalLedgerColors = staticCompositionLocalOf {
     amberText = AmberTextLight,
     dangerBg = DangerBgLight,
     dangerText = DangerSolid,
-    borderSubtle = PaperBorderSubtle,
-    borderStrong = PaperBorderStrong,
-    mutedSurface = PaperMuted,
-    selectedBg = ForestLightSelected,
-    chipBg = PaperChip,
+    borderSubtle = SlateBorderSubtle,
+    borderStrong = SlateBorderStrong,
+    mutedSurface = SlateMuted,
+    selectedBg = CobaltLightSelected,
+    chipBg = SlateChip,
   )
 }
 
 private val LedgerShapes = Shapes(
-  small = RoundedCornerShape(8.dp),
-  medium = RoundedCornerShape(12.dp),
-  large = RoundedCornerShape(16.dp),
-  extraLarge = RoundedCornerShape(22.dp),
+  small = RoundedCornerShape(6.dp),
+  medium = RoundedCornerShape(10.dp),
+  large = RoundedCornerShape(14.dp),
+  extraLarge = RoundedCornerShape(18.dp),
 )
 
 @Composable
 fun StockLedgerTheme(
   darkTheme: Boolean = false,
-  accent: AccentPreset = AccentPreset.FOREST,
+  accent: AccentPreset = AccentPreset.COBALT,
   content: @Composable () -> Unit,
 ) {
   val (primary, onPrimary, accentSoft, accentBorder, accentText, selectedBg) = when {
-    !darkTheme && accent == AccentPreset.FOREST -> Sextuple(ForestLight, Color.White, ForestLightSoft, ForestLightBorder, ForestLight, ForestLightSelected)
-    !darkTheme && accent == AccentPreset.INDIGO -> Sextuple(IndigoLight, Color.White, IndigoLightSoft, IndigoLightBorder, IndigoLight, IndigoLightSelected)
-    !darkTheme && accent == AccentPreset.CLAY -> Sextuple(ClayLight, Color.White, ClayLightSoft, ClayLightBorder, ClayLight, ClayLightSelected)
-    darkTheme && accent == AccentPreset.FOREST -> Sextuple(ForestDark, ForestDarkOn, ForestDarkSoft, ForestDarkBorder, Color(0xFF34D399), ForestDarkSelected)
-    darkTheme && accent == AccentPreset.INDIGO -> Sextuple(IndigoDark, IndigoDarkOn, IndigoDarkSoft, IndigoDarkBorder, Color(0xFF93C5FD), IndigoDarkSelected)
-    else -> Sextuple(ClayDark, ClayDarkOn, ClayDarkSoft, ClayDarkBorder, Color(0xFFFDBA74), ClayDarkSelected)
+    !darkTheme && accent == AccentPreset.COBALT -> Sextuple(CobaltLight, Color.White, CobaltLightSoft, CobaltLightBorder, CobaltLight, CobaltLightSelected)
+    !darkTheme && accent == AccentPreset.SLATE -> Sextuple(GraphiteLight, Color.White, GraphiteLightSoft, GraphiteLightBorder, GraphiteLight, GraphiteLightSelected)
+    !darkTheme && accent == AccentPreset.TEAL -> Sextuple(TealLight, Color.White, TealLightSoft, TealLightBorder, TealLight, TealLightSelected)
+    darkTheme && accent == AccentPreset.COBALT -> Sextuple(CobaltDark, CobaltDarkOn, CobaltDarkSoft, CobaltDarkBorder, CobaltDark, CobaltDarkSelected)
+    darkTheme && accent == AccentPreset.SLATE -> Sextuple(GraphiteDark, GraphiteDarkOn, GraphiteDarkSoft, GraphiteDarkBorder, GraphiteDark, GraphiteDarkSelected)
+    else -> Sextuple(TealDark, TealDarkOn, TealDarkSoft, TealDarkBorder, TealDark, TealDarkSelected)
   }
 
   val colorScheme = if (darkTheme) {
@@ -95,16 +95,16 @@ fun StockLedgerTheme(
       primaryContainer = accentSoft,
       onPrimaryContainer = accentText,
       secondary = AmberTextDark,
-      background = MidnightCanvas,
-      onBackground = MidnightTextPrimary,
-      surface = MidnightSurface,
-      onSurface = MidnightTextPrimary,
-      surfaceVariant = MidnightMuted,
-      onSurfaceVariant = MidnightTextMuted,
-      outline = MidnightBorderStrong,
-      outlineVariant = MidnightBorderSubtle,
+      background = ObsidianCanvas,
+      onBackground = ObsidianTextPrimary,
+      surface = ObsidianSurface,
+      onSurface = ObsidianTextPrimary,
+      surfaceVariant = ObsidianMuted,
+      onSurfaceVariant = ObsidianTextMuted,
+      outline = ObsidianBorderStrong,
+      outlineVariant = ObsidianBorderSubtle,
       error = DangerTextDark,
-      onError = MidnightCanvas,
+      onError = ObsidianCanvas,
       errorContainer = DangerBgDark,
       onErrorContainer = DangerTextDark,
     )
@@ -115,14 +115,14 @@ fun StockLedgerTheme(
       primaryContainer = accentSoft,
       onPrimaryContainer = accentText,
       secondary = AmberBar,
-      background = PaperCanvas,
-      onBackground = PaperTextPrimary,
-      surface = PaperSurface,
-      onSurface = PaperTextPrimary,
-      surfaceVariant = PaperMuted,
-      onSurfaceVariant = PaperTextMuted,
-      outline = PaperBorderStrong,
-      outlineVariant = PaperBorderSubtle,
+      background = SlateCanvas,
+      onBackground = SlateTextPrimary,
+      surface = SlateSurface,
+      onSurface = SlateTextPrimary,
+      surfaceVariant = SlateMuted,
+      onSurfaceVariant = SlateTextMuted,
+      outline = SlateBorderStrong,
+      outlineVariant = SlateBorderSubtle,
       error = DangerSolid,
       onError = Color.White,
       errorContainer = DangerBgLight,
@@ -145,11 +145,11 @@ fun StockLedgerTheme(
       amberText = AmberTextDark,
       dangerBg = DangerBgDark,
       dangerText = DangerTextDark,
-      borderSubtle = MidnightBorderSubtle,
-      borderStrong = MidnightBorderStrong,
-      mutedSurface = MidnightMuted,
+      borderSubtle = ObsidianBorderSubtle,
+      borderStrong = ObsidianBorderStrong,
+      mutedSurface = ObsidianMuted,
       selectedBg = selectedBg,
-      chipBg = MidnightChip,
+      chipBg = ObsidianChip,
     )
   } else {
     LedgerSemanticColors(
@@ -166,11 +166,11 @@ fun StockLedgerTheme(
       amberText = AmberTextLight,
       dangerBg = DangerBgLight,
       dangerText = DangerSolid,
-      borderSubtle = PaperBorderSubtle,
-      borderStrong = PaperBorderStrong,
-      mutedSurface = PaperMuted,
+      borderSubtle = SlateBorderSubtle,
+      borderStrong = SlateBorderStrong,
+      mutedSurface = SlateMuted,
       selectedBg = selectedBg,
-      chipBg = PaperChip,
+      chipBg = SlateChip,
     )
   }
 

@@ -13,7 +13,7 @@ private val Context.stockLedgerPrefs by preferencesDataStore(name = "stockledger
 
 data class LedgerPreferences(
   val darkTheme: Boolean = false,
-  val accentKey: String = "forest",
+  val accentKey: String = "cobalt",
   val compactDensity: Boolean = false,
   val autoJsonBackup: Boolean = true,
   val currencySymbol: String = "৳",
@@ -37,7 +37,7 @@ class PreferencesManager(private val context: Context) {
   val preferencesFlow: Flow<LedgerPreferences> = context.stockLedgerPrefs.data.map { prefs ->
     LedgerPreferences(
       darkTheme = prefs[Keys.DARK_THEME] ?: false,
-      accentKey = prefs[Keys.ACCENT_KEY] ?: "forest",
+      accentKey = prefs[Keys.ACCENT_KEY] ?: "cobalt",
       compactDensity = prefs[Keys.COMPACT_DENSITY] ?: false,
       autoJsonBackup = prefs[Keys.AUTO_JSON_BACKUP] ?: true,
       currencySymbol = prefs[Keys.CURRENCY_SYMBOL] ?: "৳",

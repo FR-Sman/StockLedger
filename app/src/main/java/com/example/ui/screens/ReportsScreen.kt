@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,11 +27,15 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -94,146 +97,103 @@ fun ReportsScreen(
     )
   }
 
-  LazyColumn(
-    modifier = modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 32.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-  ) {
-    // Date filter pills
-    item(key = "date_pills") {
-      Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-      ) {
-        DateRangePreset.entries.forEach { preset ->
-          val active = state.datePreset == preset
-          Surface(
-            shape = RoundedCornerShape(99.dp),
-            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else colors.borderSubtle),
-            modifier = Modifier
-              .minimumInteractiveComponentSize()
-              .clickable { onSelectDatePreset(preset) }
-              .testTag("report_range_${preset.name.lowercase()}"),
-          ) {
-            Text(
-              text = preset.label,
-              style = MaterialTheme.typography.labelMedium,
-              color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-            )
-          }
-        }
-      }
-    }
-
-    if (state.datePreset == DateRangePreset.CUSTOM) {
-      item(key = "custom_dates") {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          OutlinedButton(
-            onClick = { showFromPicker = true },
-            modifier = Modifier.weight(1f),
-          ) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(state.customFromMillis?.let(::formatDateShort) ?: "From Date", maxLines = 1)
-          }
-          OutlinedButton(
-            onClick = { showToPicker = true },
-            modifier = Modifier.weight(1f),
-          ) {
-            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(state.customToMillis?.let(::formatDateShort) ?: "To Date", maxLines = 1)
-          }
-        }
-      }
-    }
-
-    // 3 sub-tabs: হিসাব / কোম্পানি / দরের ইতিহাস
-    item(key = "subtabs") {
-      Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = colors.mutedSurface,
-        border = BorderStroke(1.dp, colors.borderSubtle),
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Row(modifier = Modifier.padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-          ReportSubTab.entries.forEach { tab ->
-            val active = state.reportSubTab == tab
-            Surface(
-              shape = RoundedCornerShape(9.dp),
-              color = if (active) MaterialTheme.colorScheme.surface else Color.Transparent,
-              border = if (active) BorderStroke(1.dp, colors.borderSubtle) else null,
-              modifier = Modifier
-                .weight(1f)
-                .minimumInteractiveComponentSize()
-                .clickable { onSelectSubTab(tab) }
-                .testTag("report_tab_${tab.name.lowercase()}"),
-            ) {
-              Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
-              ) {
-                Text(
-                  text = tab.label,
-                  style = MaterialTheme.typography.labelLarge,
-                  fontSize = 13.sp,
-                  color = if (active) colors.accentText else MaterialTheme.colorScheme.onSurfaceVariant,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-              }
-            }
-          }
-        }
-      }
-    }
-
-    if (agg.entryCount == 0) {
-      item(key = "empty_report") {
-        EmptyLedgerCard(
-          title = "এই সময়ে কোনো হিসাব নেই",
-          subtitle = "অন্য তারিখ নির্বাচন করুন অথবা ক্রয় খাতায় নতুন এন্ট্রি যোগ করুন।",
+  Column(modifier = modifier.fillMaxSize()) {
+    // Clean underlined Material TabRow
+    TabRow(
+      selectedTabIndex = state.reportSubTab.ordinal,
+      containerColor = MaterialTheme.colorScheme.surface,
+    ) {
+      ReportSubTab.entries.forEach { tab ->
+        Tab(
+          selected = state.reportSubTab == tab,
+          onClick = { onSelectSubTab(tab) },
+          text = { Text(tab.label, fontWeight = FontWeight.SemiBold) },
+          modifier = Modifier.testTag("report_tab_${tab.name.lowercase()}"),
         )
       }
-    } else {
-      when (state.reportSubTab) {
-        ReportSubTab.OVERVIEW -> {
-          item(key = "overview_card") {
-            OverviewReportSection(agg = agg, currencySymbol = symbol)
-          }
-        }
-        ReportSubTab.COMPANIES -> {
-          items(agg.companyRows, key = { it.supplier }) { company ->
-            CompanyRollupCard(
-              company = company,
-              currencySymbol = symbol,
-              onJump = { onJumpToSupplier(company.supplier) },
-            )
-          }
-        }
-        ReportSubTab.RATES -> {
-          if (agg.rateHistories.isEmpty()) {
-            item(key = "no_rates") {
-              EmptyLedgerCard(
-                title = "কোনো দরের ইতিহাস নেই",
-                subtitle = "মালের QTY ও দর লিখে সেভ করলে এখানে সর্বনিম্ন, সর্বোচ্চ ও গড় দর দেখা যাবে।",
+    }
+
+    LazyColumn(
+      modifier = Modifier.fillMaxSize(),
+      contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 28.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+      item(key = "date_pills") {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          DateRangePreset.entries.forEach { preset ->
+            val active = state.datePreset == preset
+            val shortLabel = when (preset) {
+              DateRangePreset.ALL -> "All"
+              DateRangePreset.DAY_1 -> "1D"
+              DateRangePreset.DAY_7 -> "7D"
+              DateRangePreset.DAY_30 -> "30D"
+              DateRangePreset.YEAR_1 -> "1Y"
+              DateRangePreset.CUSTOM -> "Custom"
+            }
+            Surface(
+              shape = RoundedCornerShape(8.dp),
+              color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+              border = BorderStroke(1.dp, if (active) MaterialTheme.colorScheme.primary else colors.borderSubtle),
+              modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .clickable { onSelectDatePreset(preset) }
+                .testTag("report_range_${preset.name.lowercase()}"),
+            ) {
+              Text(
+                text = shortLabel,
+                fontFamily = JetBrainsMono,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = if (active) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 13.dp, vertical = 8.dp),
               )
             }
-          } else {
-            items(agg.rateHistories, key = { it.itemName }) { history ->
-              RateHistoryCard(
-                history = history,
-                currencySymbol = symbol,
-                isExpanded = state.expandedRateItem == history.itemName,
-                onToggle = { onToggleRateExpand(history.itemName) },
-              )
+          }
+        }
+      }
+
+      if (state.datePreset == DateRangePreset.CUSTOM) {
+        item(key = "custom_dates") {
+          Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { showFromPicker = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+              Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(state.customFromMillis?.let(::formatDateShort) ?: "From", maxLines = 1)
+            }
+            OutlinedButton(onClick = { showToPicker = true }, shape = RoundedCornerShape(8.dp), modifier = Modifier.weight(1f)) {
+              Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(Modifier.width(6.dp))
+              Text(state.customToMillis?.let(::formatDateShort) ?: "To", maxLines = 1)
+            }
+          }
+        }
+      }
+
+      if (agg.entryCount == 0) {
+        item(key = "empty") { EmptyLedgerCard(title = "No records") }
+      } else {
+        when (state.reportSubTab) {
+          ReportSubTab.OVERVIEW -> item(key = "overview") { OverviewSection(agg, symbol) }
+          ReportSubTab.COMPANIES -> items(agg.companyRows, key = { it.supplier }) { company ->
+            CompanyRowCard(company, symbol) { onJumpToSupplier(company.supplier) }
+          }
+          ReportSubTab.RATES -> {
+            if (agg.rateHistories.isEmpty()) {
+              item(key = "no_rates") { EmptyLedgerCard(title = "No rates") }
+            } else {
+              items(agg.rateHistories, key = { it.itemName }) { history ->
+                RateCard(
+                  history = history,
+                  currencySymbol = symbol,
+                  isExpanded = state.expandedRateItem == history.itemName,
+                  onToggle = { onToggleRateExpand(history.itemName) },
+                )
+              }
             }
           }
         }
@@ -243,152 +203,108 @@ fun ReportsScreen(
 }
 
 @Composable
-private fun OverviewReportSection(agg: ReportAggregate, currencySymbol: String) {
+private fun OverviewSection(agg: ReportAggregate, currencySymbol: String) {
   val colors = LedgerTokens.colors
   val gross = (agg.goodsTotal + agg.expensesTotal).coerceAtLeast(1.0)
   val goodsRatio = (agg.goodsTotal / gross).toFloat().coerceIn(0f, 1f)
 
-  Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Surface(
-      shape = RoundedCornerShape(16.dp),
+      shape = RoundedCornerShape(12.dp),
       color = MaterialTheme.colorScheme.surface,
       border = BorderStroke(1.dp, colors.borderSubtle),
       modifier = Modifier.fillMaxWidth(),
     ) {
-      Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
           modifier = Modifier.fillMaxWidth(),
           horizontalArrangement = Arrangement.SpaceBetween,
           verticalAlignment = Alignment.CenterVertically,
         ) {
-          Column {
-            Text("নিট সর্বমোট", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-              text = formatMoney(agg.netTotal, currencySymbol),
-              fontFamily = JetBrainsMono,
-              fontWeight = FontWeight.Bold,
-              fontSize = 24.sp,
-              color = colors.moneyText,
-            )
+          Text(
+            text = formatMoney(agg.netTotal, currencySymbol),
+            fontFamily = JetBrainsMono,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp,
+            color = colors.moneyText,
+          )
+          Text(
+            text = "${agg.entryCount} entries",
+            fontFamily = JetBrainsMono,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(RoundedCornerShape(99.dp))
+            .background(colors.chipBg),
+        ) {
+          if (goodsRatio > 0f) {
+            Box(modifier = Modifier.fillMaxHeight().weight(goodsRatio.coerceAtLeast(0.01f)).background(MaterialTheme.colorScheme.primary))
           }
-          Surface(shape = RoundedCornerShape(99.dp), color = colors.accentSoft) {
-            Text(
-              text = "${agg.entryCount} এন্ট্রি • QTY ${formatNumber(agg.totalQty)}",
-              fontSize = 11.sp,
-              fontWeight = FontWeight.SemiBold,
-              color = colors.accentText,
-              modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            )
+          if (goodsRatio < 1f) {
+            Box(modifier = Modifier.fillMaxHeight().weight((1f - goodsRatio).coerceAtLeast(0.01f)).background(AmberBar))
           }
         }
-
-        // Stacked goods vs expense bar
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Row(
-            modifier = Modifier
-              .fillMaxWidth()
-              .height(14.dp)
-              .clip(RoundedCornerShape(99.dp))
-              .background(colors.chipBg),
-          ) {
-            if (goodsRatio > 0f) {
-              Box(
-                modifier = Modifier
-                  .fillMaxHeight()
-                  .weight(goodsRatio.coerceAtLeast(0.01f))
-                  .background(MaterialTheme.colorScheme.primary),
-              )
-            }
-            if (goodsRatio < 1f) {
-              Box(
-                modifier = Modifier
-                  .fillMaxHeight()
-                  .weight((1f - goodsRatio).coerceAtLeast(0.01f))
-                  .background(AmberBar),
-              )
-            }
-          }
-          Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-          ) {
-            MiniStat("মালের মোট (${(goodsRatio * 100).toInt()}%)", formatMoney(agg.goodsTotal, currencySymbol), Modifier.weight(1f))
-            MiniStat("অন্যান্য খরচ", formatMoney(agg.expensesTotal, currencySymbol), Modifier.weight(1f), valueColor = colors.amberText)
-            MiniStat(
-              "মোট ছাড়",
-              if (agg.discountTotal > 0.0) "−${formatMoney(agg.discountTotal, currencySymbol)}" else formatMoney(0.0, currencySymbol),
-              Modifier.weight(1f),
-              valueColor = if (agg.discountTotal > 0.0) colors.discountText else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+          MiniStat("Items", formatMoney(agg.goodsTotal, currencySymbol), Modifier.weight(1f))
+          MiniStat("Expenses", formatMoney(agg.expensesTotal, currencySymbol), Modifier.weight(1f), valueColor = colors.amberText)
+          MiniStat(
+            "Discount",
+            if (agg.discountTotal > 0.0) "−${formatMoney(agg.discountTotal, currencySymbol)}" else formatMoney(0.0, currencySymbol),
+            Modifier.weight(1f),
+            valueColor = if (agg.discountTotal > 0.0) colors.discountText else MaterialTheme.colorScheme.onSurfaceVariant,
+          )
         }
       }
     }
 
-    // Item summary table
     if (agg.itemRows.isNotEmpty()) {
       Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, colors.borderSubtle),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("মালের সারাংশ", style = MaterialTheme.typography.titleMedium)
+          Text("ITEMS", fontFamily = JetBrainsMono, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
           agg.itemRows.forEachIndexed { idx, row ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
               Column(modifier = Modifier.weight(1f)) {
                 Text(row.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                  text = "QTY ${formatNumber(row.totalQty)} • গড় দর ${formatMoney(row.avgRate, currencySymbol)}",
-                  style = MaterialTheme.typography.bodySmall,
+                  text = "${formatNumber(row.totalQty)} × ${formatMoney(row.avgRate, currencySymbol)}",
+                  fontFamily = JetBrainsMono,
+                  fontSize = 11.sp,
                   color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
               }
-              Text(
-                text = formatMoney(row.totalAmount, currencySymbol),
-                fontFamily = JetBrainsMono,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-              )
+              Text(formatMoney(row.totalAmount, currencySymbol), fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             }
-            if (idx < agg.itemRows.lastIndex) {
-              Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.borderSubtle))
-            }
+            if (idx < agg.itemRows.lastIndex) HorizontalDivider(color = colors.borderSubtle)
           }
         }
       }
     }
 
-    // Expense breakdown
     if (agg.expenseRows.isNotEmpty()) {
       Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, colors.borderSubtle),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-          Text("খরচের হিসাব", style = MaterialTheme.typography.titleMedium)
+          Text("EXPENSES", fontFamily = JetBrainsMono, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
           agg.expenseRows.forEachIndexed { idx, row ->
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
               Text(row.name, style = MaterialTheme.typography.bodyMedium)
-              Text(
-                text = formatMoney(row.totalAmount, currencySymbol),
-                fontFamily = JetBrainsMono,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.amberText,
-              )
+              Text(formatMoney(row.totalAmount, currencySymbol), fontFamily = JetBrainsMono, fontWeight = FontWeight.SemiBold, color = colors.amberText)
             }
-            if (idx < agg.expenseRows.lastIndex) {
-              Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.borderSubtle))
-            }
+            if (idx < agg.expenseRows.lastIndex) HorizontalDivider(color = colors.borderSubtle)
           }
         }
       }
@@ -397,55 +313,42 @@ private fun OverviewReportSection(agg: ReportAggregate, currencySymbol: String) 
 }
 
 @Composable
-private fun CompanyRollupCard(
+private fun CompanyRowCard(
   company: CompanySummaryRow,
   currencySymbol: String,
   onJump: () -> Unit,
 ) {
   val colors = LedgerTokens.colors
   Surface(
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(10.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, colors.borderSubtle),
     modifier = Modifier.fillMaxWidth(),
   ) {
-    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Column(modifier = Modifier.weight(1f)) {
+          Text(company.supplier, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
           Text(
-            text = company.supplier,
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            text = "${company.entryCount} এন্ট্রি • শেষ তারিখ ${formatDateShort(company.lastDateMillis)}",
-            style = MaterialTheme.typography.bodySmall,
+            text = "${company.entryCount} • ${formatDateShort(company.lastDateMillis)}",
+            fontFamily = JetBrainsMono,
+            fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Text(
-          text = formatMoney(company.netTotal, currencySymbol),
-          fontFamily = JetBrainsMono,
-          fontWeight = FontWeight.Bold,
-          fontSize = 15.sp,
-          color = colors.moneyText,
-        )
+        Text(formatMoney(company.netTotal, currencySymbol), fontFamily = JetBrainsMono, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = colors.moneyText)
       }
       Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        MiniStat("মালের মোট", formatMoney(company.goodsTotal, currencySymbol), Modifier.weight(1f))
-        MiniStat("খরচ", formatMoney(company.expensesTotal, currencySymbol), Modifier.weight(1f))
-        MiniStat("ছাড়", formatMoney(company.discountTotal, currencySymbol), Modifier.weight(1f), valueColor = colors.discountText)
+        MiniStat("Items", formatMoney(company.goodsTotal, currencySymbol), Modifier.weight(1f))
+        MiniStat("Expenses", formatMoney(company.expensesTotal, currencySymbol), Modifier.weight(1f))
+        MiniStat("Discount", formatMoney(company.discountTotal, currencySymbol), Modifier.weight(1f), valueColor = colors.discountText)
       }
-      OutlinedButton(
-        onClick = onJump,
-        modifier = Modifier.fillMaxWidth(),
-      ) {
-        Text("এই কোম্পানির এন্ট্রি দেখুন")
+      OutlinedButton(onClick = onJump, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Text("View Entries")
         Spacer(Modifier.width(6.dp))
         Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp))
       }
@@ -454,7 +357,7 @@ private fun CompanyRollupCard(
 }
 
 @Composable
-private fun RateHistoryCard(
+private fun RateCard(
   history: ItemRateHistory,
   currencySymbol: String,
   isExpanded: Boolean,
@@ -462,7 +365,7 @@ private fun RateHistoryCard(
 ) {
   val colors = LedgerTokens.colors
   Surface(
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(10.dp),
     color = MaterialTheme.colorScheme.surface,
     border = BorderStroke(1.dp, if (isExpanded) colors.accentBorder else colors.borderSubtle),
     modifier = Modifier.fillMaxWidth(),
@@ -472,72 +375,50 @@ private fun RateHistoryCard(
         modifier = Modifier
           .fillMaxWidth()
           .clickable(onClick = onToggle)
-          .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+          .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
       ) {
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-          Column(modifier = Modifier.weight(1f)) {
-            Text(history.itemName, style = MaterialTheme.typography.titleMedium)
-            Text(
-              text = "${history.logs.size} বার কেনা হয়েছে",
-              style = MaterialTheme.typography.bodySmall,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-          }
+          Text(history.itemName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
           Icon(
-            imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-            contentDescription = if (isExpanded) "Collapse rate logs" else "Expand rate logs",
+            if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-          RatePillBox("Min", formatMoney(history.minRate, currencySymbol), colors.moneyBg, colors.moneyText, Modifier.weight(1f))
-          RatePillBox("Max", formatMoney(history.maxRate, currencySymbol), colors.amberBg, colors.amberText, Modifier.weight(1f))
-          RatePillBox("Avg", formatMoney(history.avgRate, currencySymbol), colors.chipBg, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
-          RatePillBox("Last", formatMoney(history.lastRate, currencySymbol), colors.accentSoft, colors.accentText, Modifier.weight(1f))
+          RateCell("MIN", formatMoney(history.minRate, currencySymbol), colors.moneyBg, colors.moneyText, Modifier.weight(1f))
+          RateCell("MAX", formatMoney(history.maxRate, currencySymbol), colors.amberBg, colors.amberText, Modifier.weight(1f))
+          RateCell("AVG", formatMoney(history.avgRate, currencySymbol), colors.chipBg, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+          RateCell("LAST", formatMoney(history.lastRate, currencySymbol), colors.accentSoft, colors.accentText, Modifier.weight(1f))
         }
       }
-
       AnimatedVisibility(visible = isExpanded) {
-        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
-          Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.borderSubtle))
-          Spacer(Modifier.height(8.dp))
+        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
+          HorizontalDivider(color = colors.borderSubtle)
           history.logs.forEachIndexed { idx, log ->
             Row(
-              modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 5.dp),
+              modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
               Column(modifier = Modifier.weight(1f)) {
-                Text(
-                  text = "${log.receiptCode} • ${log.supplier}",
-                  style = MaterialTheme.typography.bodyMedium,
-                  fontWeight = FontWeight.Medium,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                  text = "${formatDateShort(log.dateMillis)} • QTY ${formatNumber(log.qty)}",
-                  style = MaterialTheme.typography.bodySmall,
-                  color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text("${log.receiptCode} • ${log.supplier}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${formatDateShort(log.dateMillis)} • ${formatNumber(log.qty)}", fontFamily = JetBrainsMono, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
               }
               Text(
                 text = formatMoney(log.rate, currencySymbol),
                 fontFamily = JetBrainsMono,
                 fontWeight = FontWeight.Bold,
+                fontSize = 13.sp,
                 color = if (log.rate == history.maxRate && history.minRate != history.maxRate) colors.amberText else MaterialTheme.colorScheme.onSurface,
               )
             }
-            if (idx < history.logs.lastIndex) {
-              Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(colors.borderSubtle))
-            }
+            if (idx < history.logs.lastIndex) HorizontalDivider(color = colors.borderSubtle)
           }
         }
       }
@@ -546,28 +427,11 @@ private fun RateHistoryCard(
 }
 
 @Composable
-private fun RatePillBox(
-  label: String,
-  value: String,
-  bg: Color,
-  fg: Color,
-  modifier: Modifier = Modifier,
-) {
-  Surface(shape = RoundedCornerShape(8.dp), color = bg, modifier = modifier) {
-    Column(
-      modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-      horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-      Text(label, fontSize = 10.sp, color = fg.copy(alpha = 0.85f), fontWeight = FontWeight.SemiBold)
-      Text(
-        text = value,
-        fontFamily = JetBrainsMono,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        color = fg,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
+private fun RateCell(label: String, value: String, bg: Color, fg: Color, modifier: Modifier = Modifier) {
+  Surface(shape = RoundedCornerShape(6.dp), color = bg, modifier = modifier) {
+    Column(modifier = Modifier.padding(vertical = 6.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+      Text(label, fontFamily = JetBrainsMono, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = fg.copy(alpha = 0.8f))
+      Text(value, fontFamily = JetBrainsMono, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
   }
 }

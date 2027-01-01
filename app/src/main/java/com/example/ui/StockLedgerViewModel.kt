@@ -24,10 +24,18 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 enum class LedgerTab(val label: String) {
-  LEDGER("ক্রয় খাতা"),
-  REPORTS("রিপোর্ট"),
+  LEDGER("Ledger"),
+  REPORTS("Reports"),
   TRASH("Trash"),
   BACKUP("Backup"),
+}
+
+enum class SecondaryPage(val title: String) {
+  NONE(""),
+  SETTINGS("Settings"),
+  FAQ("FAQ"),
+  ABOUT("About"),
+  POLICY("Terms & Policy"),
 }
 
 enum class DateRangePreset(val label: String) {
@@ -40,9 +48,9 @@ enum class DateRangePreset(val label: String) {
 }
 
 enum class ReportSubTab(val label: String) {
-  OVERVIEW("হিসাব"),
-  COMPANIES("কোম্পানি"),
-  RATES("দরের ইতিহাস"),
+  OVERVIEW("Overview"),
+  COMPANIES("Suppliers"),
+  RATES("Rates"),
 }
 
 data class ItemSummaryRow(
@@ -106,6 +114,7 @@ sealed interface LedgerUiEvent {
 
 data class StockLedgerUiState(
   val currentTab: LedgerTab = LedgerTab.LEDGER,
+  val secondaryPage: SecondaryPage = SecondaryPage.NONE,
   val activeEntries: List<PurchaseEntry> = emptyList(),
   val trashedEntries: List<PurchaseEntry> = emptyList(),
   val preferences: LedgerPreferences = LedgerPreferences(),
@@ -359,6 +368,7 @@ class StockLedgerViewModel(application: Application) : AndroidViewModel(applicat
     _uiState.update {
       it.copy(
         currentTab = tab,
+        secondaryPage = SecondaryPage.NONE,
         isSelectionMode = false,
         selectedLedgerIds = emptySet(),
         selectedTrashIds = emptySet(),
@@ -367,6 +377,21 @@ class StockLedgerViewModel(application: Application) : AndroidViewModel(applicat
     if (tab == LedgerTab.BACKUP) {
       refreshSavedBackups()
     }
+  }
+
+  fun openSecondaryPage(page: SecondaryPage) {
+    _uiState.update {
+      it.copy(
+        secondaryPage = page,
+        isSelectionMode = false,
+        selectedLedgerIds = emptySet(),
+        selectedTrashIds = emptySet(),
+      )
+    }
+  }
+
+  fun closeSecondaryPage() {
+    _uiState.update { it.copy(secondaryPage = SecondaryPage.NONE) }
   }
 
   fun updateSearchQuery(query: String) {

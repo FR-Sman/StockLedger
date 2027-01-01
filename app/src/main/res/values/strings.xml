@@ -1,8 +1,8 @@
 <resources>
     <string name="app_name">StockLedger</string>
-    <string name="app_tagline">মাল কেনার খাতা • 100% Offline</string>
-    <string name="nav_ledger">ক্রয় খাতা</string>
-    <string name="nav_reports">রিপোর্ট</string>
+    <string name="app_tagline">Purchase Ledger</string>
+    <string name="nav_ledger">Ledger</string>
+    <string name="nav_reports">Reports</string>
     <string name="nav_trash">Trash</string>
     <string name="nav_backup">Backup</string>
 </resources>
