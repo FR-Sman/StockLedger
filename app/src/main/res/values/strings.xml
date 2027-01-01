@@ -1,17 +1,8 @@
 <resources>
-    <string name="app_name">KroyKhata</string>
-    <string name="app_tagline">Wholesale Buyer Ledger &amp; Auto-Backup</string>
-    <string name="nav_home">Home</string>
-    <string name="nav_suppliers">Companies</string>
-    <string name="nav_orders">Orders</string>
-    <string name="nav_dues">Payments</string>
+    <string name="app_name">StockLedger</string>
+    <string name="app_tagline">মাল কেনার খাতা • 100% Offline</string>
+    <string name="nav_ledger">ক্রয় খাতা</string>
+    <string name="nav_reports">রিপোর্ট</string>
+    <string name="nav_trash">Trash</string>
     <string name="nav_backup">Backup</string>
-    <string name="sign_in_google">Sign in with Google</string>
-    <string name="auth_subtitle">Track company purchases, supplier dues, and keep automatic phone + cloud backups ready for any device.</string>
-    <string name="backup_now">Backup Now</string>
-    <string name="restore_cloud">Restore from Cloud</string>
-    <string name="export_json">Export JSON Backup</string>
-    <string name="import_json">Import JSON Backup</string>
-    <string name="share_backup">Share Backup File</string>
-    <string name="auto_backup_label">Auto-Backup (Local + Cloud)</string>
 </resources>

@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "KroyKhata"
+rootProject.name = "StockLedger"
 
 include(":app")

@@ -1,99 +1,89 @@
 <div align="center">
+  <img src="docs/images/stockledger_logo.jpg" alt="StockLedger Logo" width="96" height="96" />
 
-<img src="docs/images/kroykhata_logo.jpg" width="110" alt="KroyKhata Logo" style="border-radius: 24px;" />
+  <h1>StockLedger</h1>
 
-# KroyKhata
+  <p><strong>মাল কেনার খাতা — 100% Offline Buyer &amp; Wholesale Purchase Ledger for Android.</strong><br/>
+  Built with Kotlin &amp; Jetpack Compose. No login, no ads, no internet required.</p>
 
-**Smart wholesale buyer ledger for tracking suppliers, purchase orders, payments, dues & one-tap backup on Android.**  
-Built with **Kotlin**, **Jetpack Compose Material 3**, **Room (Offline Phone Storage)** & **Firebase Firestore (Cloud Auto-Backup)**.
+  <p>
+    <img src="https://img.shields.io/badge/Release-v1.0.0-0F5132?style=flat-square" alt="Release v1.0.0" />
+    <img src="https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 7.0+" />
+    <img src="https://img.shields.io/badge/Kotlin-Compose%20M3-7F52FF?style=flat-square&logo=kotlin&logoColor=white" alt="Kotlin & Compose" />
+    <img src="https://img.shields.io/badge/Network-100%25%20Offline-15803D?style=flat-square" alt="100% Offline" />
+    <img src="https://img.shields.io/badge/Backup-Local%20JSON-B45309?style=flat-square" alt="Local JSON Backup" />
+  </p>
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-F59E0B?style=flat-square)](https://github.com/YOUR_USERNAME/KroyKhata/releases/latest)
-[![Android](https://img.shields.io/badge/Android-7.0%2B-10B981?style=flat-square&logo=android&logoColor=white)](https://github.com/YOUR_USERNAME/KroyKhata/releases/latest)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org)
-[![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-38BDF8?style=flat-square)](https://developer.android.com/compose)
-[![Backup](https://img.shields.io/badge/Backup-Phone%20%2B%20Cloud%20Sync-10B981?style=flat-square)](#backup--restore-system)
-
-**[Download APK](https://github.com/YOUR_USERNAME/KroyKhata/releases/latest)** · **[Source ZIP](https://github.com/YOUR_USERNAME/KroyKhata/archive/refs/heads/main.zip)** · **[Releases](https://github.com/YOUR_USERNAME/KroyKhata/releases)** · **[Features](#features)** · **[Install Guide](#install-guide)**
-
-<br/>
-
-<img src="docs/images/dashboard_preview.jpg" width="320" alt="KroyKhata Dashboard Preview" />
-&nbsp;&nbsp;&nbsp;&nbsp;
-<img src="docs/images/backup_preview.jpg" width="320" alt="KroyKhata Backup and Sync Preview" />
-
+  <p>
+    <a href="../../releases/latest"><strong>Download APK</strong></a> &middot;
+    <a href="../../archive/refs/heads/main.zip"><strong>Source ZIP</strong></a> &middot;
+    <a href="../../releases"><strong>Releases</strong></a> &middot;
+    <a href="#features"><strong>Features</strong></a> &middot;
+    <a href="#install-guide"><strong>Install Guide</strong></a>
+  </p>
 </div>
 
 ---
 
-## Banner
+## App Panel Previews
 
-<div align="center">
-  <img src="docs/images/kroykhata_hero.jpg" width="100%" alt="KroyKhata Hero Banner" />
-</div>
+| Purchase Ledger (`ক্রয় খাতা`) | Reports &amp; Rate History (`রিপোর্ট`) | Offline JSON Backup (`Documents/StockLedger/`) |
+| :---: | :---: | :---: |
+| <img src="docs/images/ledger_panel.jpg" alt="StockLedger Purchase Ledger Panel" width="260" /> | <img src="docs/images/reports_panel.jpg" alt="StockLedger Reports & Rate History Panel" width="260" /> | <img src="docs/images/backup_panel.jpg" alt="StockLedger Offline JSON Backup Panel" width="260" /> |
 
 ---
-
-## Why KroyKhata?
-
-Built specifically for **buyers (*khoriddar*)** who purchase wholesale goods from companies, distributors, and factories. Keep every memo, partial payment, due balance, and supplier contact cleanly organized on your phone — with **automatic dual backup** so switching phones never loses a single entry.
 
 ## Features
 
-- **Executive Buyer Dashboard**: Live summary of *Total Purchased*, *Paid*, and *Total Due* with animated progress bar, quick actions, top due companies, and a 6-month purchase activity chart.
-- **Company / Supplier Directory**: Searchable, category-filterable supplier ledger with per-company total bought, paid, and due rollups plus one-tap Order and Pay shortcuts.
-- **Purchase Orders & Invoices**: Record memos with invoice number, goods summary, quantity, total, and paid amount. Filter by *All / Due / Partial / Paid* and settle dues in one tap.
-- **Payment History Ledger**: Log *Cash*, *bKash*, *Nagad*, *Bank*, and *Cheque* payments linked directly to due invoices or general supplier balances.
-- **Mobile-First Adaptive UI**: Obsidian dark fintech theme (with optional light mode toggle), tabular `JetBrains Mono` currency figures, `Plus Jakarta Sans` typography, bottom navigation on phones, and navigation rail on tablets.
-- **Zero Broad Storage Permissions**: Uses Android Storage Access Framework (SAF) for portable JSON backup export/import and `FileProvider` for sharing.
-
-## Backup & Restore System
-
-KroyKhata protects your ledger in **three ways**:
-
-1. **Always Saved on Your Phone (Room SQLite + Auto JSON Snapshot)**: Every supplier, order, and payment is stored locally in Room and automatically snapshotted to app-private `backups/kroykhata_auto_backup.json`.
-2. **One-Tap Cloud Auto-Backup & Cross-Phone Sync**: Tap **Backup Now** (or leave **Auto-Backup** enabled). When you sign in with the same Google account on a **new phone**, KroyKhata automatically restores your entire ledger.
-3. **Portable JSON File Export / Import / Share**: Export a `.json` backup to Downloads/Drive, share via WhatsApp/Telegram/Email, or import it on another phone with zero storage permissions.
-
-## Download Links
-
-> Replace `YOUR_USERNAME/KroyKhata` with your GitHub repository path after pushing via the AI Studio **GitHub** button.
-
-| Package | Link |
-| :--- | :--- |
-| **Android APK (Latest Release)** | [Download APK](https://github.com/YOUR_USERNAME/KroyKhata/releases/latest) |
-| **Full Source Code (ZIP)** | [Download Source ZIP](https://github.com/YOUR_USERNAME/KroyKhata/archive/refs/heads/main.zip) |
-| **All Releases & Changelog** | [View Releases](https://github.com/YOUR_USERNAME/KroyKhata/releases) |
-
-## Install Guide
-
-### Option 1: Install APK on Android Phone
-1. Open the [Latest Release](https://github.com/YOUR_USERNAME/KroyKhata/releases/latest) and download `KroyKhata-v1.0.0.apk`.
-2. Tap the downloaded APK and allow **Install unknown apps** if prompted.
-3. Open **KroyKhata**, sign in with Google to enable cloud auto-backup, and start recording purchases.
-
-### Option 2: Build from Source ZIP
-1. Download the [Source ZIP](https://github.com/YOUR_USERNAME/KroyKhata/archive/refs/heads/main.zip) and extract it.
-2. Open the folder in **Android Studio**.
-3. Let Gradle sync, then run `./gradlew :app:assembleDebug` or click **Run**.
-
-## Tech Stack
-
-- **Language & UI**: Kotlin, Jetpack Compose, Material 3, Edge-to-Edge
-- **Typography**: Plus Jakarta Sans & JetBrains Mono (bundled locally in `res/font/`)
-- **Local Storage**: Room (SQLite), DataStore Preferences, Moshi JSON Snapshots
-- **Cloud Backup & Auth**: Firebase Firestore (user-isolated security rules) & Google Sign-In via Jetpack Credential Manager
-- **Images**: Coil Compose
-
-## Security Rules & Testing
-
-Cloud data is strictly isolated per authenticated buyer under `/users/{userId}/...` with hardened validation in `firestore.rules`. Run the local emulator rules suite:
-
-```bash
-FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
-```
+- **100% Offline &amp; Zero Login** — No account, no cloud server, no `INTERNET` permission. All purchase records stay safely on your phone in a local Room SQLite database.
+- **Smart Purchase Ledger (`ক্রয় খাতা`)** — Track entries (`#001`, `#002`, ...) with editable supplier/company name (with autocomplete suggestions), editable date, expandable view/edit accordion, Duplicate/Copy button, and live total formula:
+  - **`নিট সর্বমোট = মালের মোট + অন্যান্য খরচ − ছাড়`**
+- **Quick-Add Presets** — One-tap item chips (`টুকরা`, `ইনটেক`, `পেড`, `ডালাই`) with live `QTY × দর = মোট` calculation, dynamic expenses (`গাড়ি ভাড়া`, `লেবার ভাড়া`, `অন্যান্য খরচ`), and flat discount (`ছাড় / কম`).
+- **Search, Filter &amp; Multi-Select** — Search by company, item, expense, `#number`, date, or total. Long-press or tap `Select` to bulk-move entries to the Recycle Bin.
+- **Recycle Bin (`Trash`)** — Restore deleted entries anytime (auto-renumbers if needed and marks with a `Restored` badge) or permanently remove them.
+- **Reports &amp; Rate History (`রিপোর্ট`)** — Filter by `All Time`, `1 Day`, `7 Days`, `30 Days`, `1 Year`, or `Custom Date`:
+  - **`হিসাব` (Overview)** — Goods vs. Expense stacked bar chart, item totals, expense totals, discount, and net total.
+  - **`কোম্পানি` (Companies)** — Per-supplier totals with one-tap jump filter to view that company's entries.
+  - **`দরের ইতিহাস` (Rate History)** — Expandable rate tracker showing `Min`, `Max`, `Avg`, `Last`, and chronological purchase logs.
+- **Documents Folder JSON Backup** — Saves backups directly inside **`Documents/StockLedger/`** on your phone:
+  - `stockledger_latest.json` (auto-updated when **Auto JSON Backup** is enabled)
+  - Timestamped snapshots `stockledger_backup_YYYYMMDD_HHmmss.json`
+  - Import from `Documents/StockLedger/` with one tap (**Replace All** or **Merge**)
+  - Pick any `.json` file from another phone via **Browse Any JSON File**, save a copy anywhere, or share directly.
+- **Customizable Appearance** — Paper Light &amp; Midnight Dark themes, Accent Ink swatches (`Forest`, `Indigo`, `Clay`), `Comfy`/`Compact` density, currency symbol (`৳`, `₹`, `$`), and custom shop name.
 
 ---
 
-<div align="center">
-  <sub>Made for wholesale buyers who need a fast, clean, backup-proof purchase ledger on Android.</sub>
-</div>
+## Offline Backup Folder
+
+Backups are saved locally to:
+
+```text
+Internal Storage/Documents/StockLedger/
+├── stockledger_latest.json
+└── stockledger_backup_20270101_120000.json
+```
+
+To move your ledger to a new phone:
+1. Open **Backup** tab &rarr; tap **Save JSON Backup Now** (or **Share JSON**).
+2. Copy the `.json` file from `Documents/StockLedger/` to the new phone.
+3. Open **StockLedger** on the new phone &rarr; **Backup** &rarr; **Browse Any JSON File (Import)** &rarr; choose **Replace All** or **Merge**.
+
+---
+
+## Download &amp; Install Guide
+
+1. Go to [**Releases**](../../releases/latest) and download the latest `StockLedger-v1.0.0.apk`.
+2. Open the downloaded APK on your Android phone (Android 7.0+).
+3. Allow **Install unknown apps** if prompted, then tap **Install**.
+4. Or download the [**Source ZIP**](../../archive/refs/heads/main.zip) and build in Android Studio (`applicationId: com.stock.ledger`).
+
+---
+
+## Tech Stack
+
+- **Language:** Kotlin
+- **UI:** Jetpack Compose + Material 3 (Adaptive `NavigationBar` / `NavigationRail`)
+- **Local Storage:** Room SQLite + DataStore Preferences
+- **JSON Serialization:** Moshi
+- **Storage API:** Android `MediaStore.Files` (`Documents/StockLedger/`) + Storage Access Framework

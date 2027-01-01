@@ -9,59 +9,72 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.dataStore by preferencesDataStore(name = "kroykhata_prefs")
+private val Context.stockLedgerPrefs by preferencesDataStore(name = "stockledger_prefs")
 
-data class AppPreferences(
-  val darkTheme: Boolean = true,
-  val autoBackupEnabled: Boolean = true,
+data class LedgerPreferences(
+  val darkTheme: Boolean = false,
+  val accentKey: String = "forest",
+  val compactDensity: Boolean = false,
+  val autoJsonBackup: Boolean = true,
   val currencySymbol: String = "৳",
   val businessName: String = "",
-  val lastLocalBackupMillis: Long = 0L,
-  val lastCloudBackupMillis: Long = 0L,
+  val lastBackupMillis: Long = 0L,
+  val lastBackupFileName: String = "",
 )
 
 class PreferencesManager(private val context: Context) {
   private object Keys {
     val DARK_THEME = booleanPreferencesKey("dark_theme")
-    val AUTO_BACKUP = booleanPreferencesKey("auto_backup_enabled")
+    val ACCENT_KEY = stringPreferencesKey("accent_key")
+    val COMPACT_DENSITY = booleanPreferencesKey("compact_density")
+    val AUTO_JSON_BACKUP = booleanPreferencesKey("auto_json_backup")
     val CURRENCY_SYMBOL = stringPreferencesKey("currency_symbol")
     val BUSINESS_NAME = stringPreferencesKey("business_name")
-    val LAST_LOCAL_BACKUP = longPreferencesKey("last_local_backup_millis")
-    val LAST_CLOUD_BACKUP = longPreferencesKey("last_cloud_backup_millis")
+    val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
+    val LAST_BACKUP_NAME = stringPreferencesKey("last_backup_name")
   }
 
-  val preferencesFlow: Flow<AppPreferences> = context.dataStore.data.map { prefs ->
-    AppPreferences(
-      darkTheme = prefs[Keys.DARK_THEME] ?: true,
-      autoBackupEnabled = prefs[Keys.AUTO_BACKUP] ?: true,
+  val preferencesFlow: Flow<LedgerPreferences> = context.stockLedgerPrefs.data.map { prefs ->
+    LedgerPreferences(
+      darkTheme = prefs[Keys.DARK_THEME] ?: false,
+      accentKey = prefs[Keys.ACCENT_KEY] ?: "forest",
+      compactDensity = prefs[Keys.COMPACT_DENSITY] ?: false,
+      autoJsonBackup = prefs[Keys.AUTO_JSON_BACKUP] ?: true,
       currencySymbol = prefs[Keys.CURRENCY_SYMBOL] ?: "৳",
       businessName = prefs[Keys.BUSINESS_NAME] ?: "",
-      lastLocalBackupMillis = prefs[Keys.LAST_LOCAL_BACKUP] ?: 0L,
-      lastCloudBackupMillis = prefs[Keys.LAST_CLOUD_BACKUP] ?: 0L,
+      lastBackupMillis = prefs[Keys.LAST_BACKUP_MILLIS] ?: 0L,
+      lastBackupFileName = prefs[Keys.LAST_BACKUP_NAME] ?: "",
     )
   }
 
   suspend fun setDarkTheme(enabled: Boolean) {
-    context.dataStore.edit { it[Keys.DARK_THEME] = enabled }
+    context.stockLedgerPrefs.edit { it[Keys.DARK_THEME] = enabled }
   }
 
-  suspend fun setAutoBackupEnabled(enabled: Boolean) {
-    context.dataStore.edit { it[Keys.AUTO_BACKUP] = enabled }
+  suspend fun setAccentKey(key: String) {
+    context.stockLedgerPrefs.edit { it[Keys.ACCENT_KEY] = key }
+  }
+
+  suspend fun setCompactDensity(enabled: Boolean) {
+    context.stockLedgerPrefs.edit { it[Keys.COMPACT_DENSITY] = enabled }
+  }
+
+  suspend fun setAutoJsonBackup(enabled: Boolean) {
+    context.stockLedgerPrefs.edit { it[Keys.AUTO_JSON_BACKUP] = enabled }
   }
 
   suspend fun setCurrencySymbol(symbol: String) {
-    context.dataStore.edit { it[Keys.CURRENCY_SYMBOL] = symbol }
+    context.stockLedgerPrefs.edit { it[Keys.CURRENCY_SYMBOL] = symbol }
   }
 
   suspend fun setBusinessName(name: String) {
-    context.dataStore.edit { it[Keys.BUSINESS_NAME] = name.trim().take(60) }
+    context.stockLedgerPrefs.edit { it[Keys.BUSINESS_NAME] = name.trim().take(60) }
   }
 
-  suspend fun setLastLocalBackupMillis(millis: Long) {
-    context.dataStore.edit { it[Keys.LAST_LOCAL_BACKUP] = millis }
-  }
-
-  suspend fun setLastCloudBackupMillis(millis: Long) {
-    context.dataStore.edit { it[Keys.LAST_CLOUD_BACKUP] = millis }
+  suspend fun recordBackup(millis: Long, fileName: String) {
+    context.stockLedgerPrefs.edit {
+      it[Keys.LAST_BACKUP_MILLIS] = millis
+      it[Keys.LAST_BACKUP_NAME] = fileName
+    }
   }
 }

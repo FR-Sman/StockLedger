@@ -8,8 +8,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.example.R
 
-val PlusJakartaSans = FontFamily(
-  Font(R.font.plus_jakarta_sans, FontWeight.Normal),
+val LedgerSans = FontFamily(
+  Font(R.font.hind_siliguri, FontWeight.Normal),
+  Font(R.font.hind_siliguri, FontWeight.Medium),
+  Font(R.font.hind_siliguri, FontWeight.SemiBold),
+  Font(R.font.hind_siliguri, FontWeight.Bold),
+)
+
+val DisplaySans = FontFamily(
   Font(R.font.plus_jakarta_sans, FontWeight.Medium),
   Font(R.font.plus_jakarta_sans, FontWeight.SemiBold),
   Font(R.font.plus_jakarta_sans, FontWeight.Bold),
@@ -22,73 +28,73 @@ val JetBrainsMono = FontFamily(
   Font(R.font.jetbrains_mono, FontWeight.Bold),
 )
 
-val KroyKhataTypography = Typography(
+val StockLedgerTypography = Typography(
   displaySmall = TextStyle(
     fontFamily = JetBrainsMono,
     fontWeight = FontWeight.Bold,
-    fontSize = 30.sp,
-    lineHeight = 36.sp,
-    letterSpacing = (-0.5).sp,
+    fontSize = 28.sp,
+    lineHeight = 34.sp,
+    letterSpacing = (-0.6).sp,
   ),
   headlineMedium = TextStyle(
-    fontFamily = PlusJakartaSans,
+    fontFamily = DisplaySans,
     fontWeight = FontWeight.Bold,
-    fontSize = 24.sp,
-    lineHeight = 30.sp,
+    fontSize = 22.sp,
+    lineHeight = 28.sp,
     letterSpacing = (-0.3).sp,
   ),
   headlineSmall = TextStyle(
-    fontFamily = PlusJakartaSans,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 20.sp,
-    lineHeight = 26.sp,
+    fontFamily = LedgerSans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 19.sp,
+    lineHeight = 25.sp,
   ),
   titleLarge = TextStyle(
-    fontFamily = PlusJakartaSans,
+    fontFamily = DisplaySans,
     fontWeight = FontWeight.Bold,
-    fontSize = 18.sp,
-    lineHeight = 24.sp,
+    fontSize = 17.sp,
+    lineHeight = 22.sp,
+    letterSpacing = (-0.2).sp,
   ),
   titleMedium = TextStyle(
-    fontFamily = PlusJakartaSans,
-    fontWeight = FontWeight.SemiBold,
+    fontFamily = LedgerSans,
+    fontWeight = FontWeight.Bold,
     fontSize = 15.sp,
-    lineHeight = 22.sp,
-    letterSpacing = 0.1.sp,
+    lineHeight = 21.sp,
   ),
   titleSmall = TextStyle(
-    fontFamily = PlusJakartaSans,
+    fontFamily = LedgerSans,
     fontWeight = FontWeight.SemiBold,
     fontSize = 13.sp,
     lineHeight = 18.sp,
   ),
   bodyLarge = TextStyle(
-    fontFamily = PlusJakartaSans,
+    fontFamily = LedgerSans,
     fontWeight = FontWeight.Normal,
     fontSize = 15.sp,
     lineHeight = 22.sp,
   ),
   bodyMedium = TextStyle(
-    fontFamily = PlusJakartaSans,
+    fontFamily = LedgerSans,
     fontWeight = FontWeight.Normal,
-    fontSize = 13.sp,
-    lineHeight = 19.sp,
-  ),
-  bodySmall = TextStyle(
-    fontFamily = PlusJakartaSans,
-    fontWeight = FontWeight.Normal,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-  ),
-  labelLarge = TextStyle(
-    fontFamily = PlusJakartaSans,
-    fontWeight = FontWeight.SemiBold,
     fontSize = 14.sp,
     lineHeight = 20.sp,
   ),
+  bodySmall = TextStyle(
+    fontFamily = LedgerSans,
+    fontWeight = FontWeight.Normal,
+    fontSize = 12.sp,
+    lineHeight = 17.sp,
+  ),
+  labelLarge = TextStyle(
+    fontFamily = LedgerSans,
+    fontWeight = FontWeight.Bold,
+    fontSize = 14.sp,
+    lineHeight = 19.sp,
+  ),
   labelMedium = TextStyle(
-    fontFamily = PlusJakartaSans,
-    fontWeight = FontWeight.Medium,
+    fontFamily = LedgerSans,
+    fontWeight = FontWeight.SemiBold,
     fontSize = 12.sp,
     lineHeight = 16.sp,
   ),
@@ -97,6 +103,5 @@ val KroyKhataTypography = Typography(
     fontWeight = FontWeight.Medium,
     fontSize = 11.sp,
     lineHeight = 14.sp,
-    letterSpacing = 0.2.sp,
   ),
 )

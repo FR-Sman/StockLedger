@@ -1,9 +1,7 @@
 package com.example.ui.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,270 +13,211 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.R
-import com.example.data.local.OrderStatus
-import com.example.ui.MonthlySpendPoint
+import com.example.data.local.PurchaseEntryStats
+import com.example.data.local.formatMoney
+import com.example.ui.theme.DisplaySans
 import com.example.ui.theme.JetBrainsMono
-import com.example.ui.theme.KroyKhataTokens
-import java.text.DecimalFormat
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-
-fun formatCurrency(amount: Double, symbol: String): String {
-  val df = if (amount % 1.0 == 0.0) DecimalFormat("#,##0") else DecimalFormat("#,##0.00")
-  return "$symbol${df.format(amount)}"
-}
-
-fun formatShortDate(millis: Long): String {
-  if (millis <= 0L) return "Never"
-  return SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(millis))
-}
-
-fun formatDateTime(millis: Long): String {
-  if (millis <= 0L) return "Not saved yet"
-  return SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(millis))
-}
+import com.example.ui.theme.LedgerTokens
 
 @Composable
-fun BrandHeaderBar(
+fun StockLedgerHeaderBar(
   businessName: String,
-  autoBackupEnabled: Boolean,
-  isBackupBusy: Boolean,
-  onBackupBadgeClick: () -> Unit,
-) {
-  val isPreview = LocalInspectionMode.current
-  val logoPlaceholder = if (isPreview) painterResource(R.drawable.ic_kroykhata_mark) else null
-
-  Row(
-    modifier = Modifier
-      .fillMaxWidth()
-      .padding(horizontal = 16.dp, vertical = 12.dp),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
-    Row(
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
-      modifier = Modifier.weight(1f),
-    ) {
-      Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, KroyKhataTokens.semantic.border),
-        modifier = Modifier.size(38.dp),
-      ) {
-        AsyncImage(
-          model = R.drawable.ic_kroykhata_mark,
-          contentDescription = "KroyKhata logo",
-          placeholder = logoPlaceholder,
-          error = logoPlaceholder,
-          contentScale = ContentScale.Crop,
-          modifier = Modifier
-            .size(38.dp)
-            .clip(RoundedCornerShape(10.dp)),
-        )
-      }
-      Column {
-        Text(
-          text = "KroyKhata",
-          style = MaterialTheme.typography.titleLarge,
-          color = MaterialTheme.colorScheme.onBackground,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-          text = businessName.ifBlank { "Buyer Purchase Ledger" },
-          style = MaterialTheme.typography.bodySmall,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
-      }
-    }
-
-    val badgeColor = when {
-      isBackupBusy -> MaterialTheme.colorScheme.primary
-      autoBackupEnabled -> KroyKhataTokens.semantic.success
-      else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val badgeBg = when {
-      isBackupBusy -> KroyKhataTokens.semantic.warningContainer
-      autoBackupEnabled -> KroyKhataTokens.semantic.successContainer
-      else -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val badgeText = when {
-      isBackupBusy -> "Syncing"
-      autoBackupEnabled -> "Auto-Saved"
-      else -> "Manual"
-    }
-
-    Surface(
-      onClick = onBackupBadgeClick,
-      shape = CircleShape,
-      color = badgeBg,
-      border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.38f)),
-    ) {
-      Row(
-        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-      ) {
-        Icon(
-          imageVector = if (isBackupBusy) Icons.Rounded.Sync else Icons.Rounded.CheckCircle,
-          contentDescription = badgeText,
-          tint = badgeColor,
-          modifier = Modifier.size(14.dp),
-        )
-        Text(
-          text = badgeText,
-          style = MaterialTheme.typography.labelMedium,
-          color = badgeColor,
-        )
-      }
-    }
-  }
-}
-
-@Composable
-fun OrderStatusBadge(statusRaw: String) {
-  val status = OrderStatus.fromRaw(statusRaw)
-  val (fg, bg) = when (status) {
-    OrderStatus.PAID -> KroyKhataTokens.semantic.success to KroyKhataTokens.semantic.successContainer
-    OrderStatus.PARTIAL -> KroyKhataTokens.semantic.warning to KroyKhataTokens.semantic.warningContainer
-    OrderStatus.DUE -> KroyKhataTokens.semantic.danger to KroyKhataTokens.semantic.dangerContainer
-  }
-  Surface(
-    shape = CircleShape,
-    color = bg,
-    border = BorderStroke(1.dp, fg.copy(alpha = 0.35f)),
-  ) {
-    Text(
-      text = status.label,
-      style = MaterialTheme.typography.labelSmall,
-      color = fg,
-      modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-    )
-  }
-}
-
-@Composable
-fun PaymentProgressBar(
-  progress: Float,
+  darkTheme: Boolean,
+  onToggleTheme: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val animated by animateFloatAsState(
-    targetValue = progress.coerceIn(0f, 1f),
-    animationSpec = tween(durationMillis = 450),
-    label = "payment_progress",
-  )
-  val trackColor = KroyKhataTokens.semantic.danger.copy(alpha = 0.72f)
-  val fillColor = KroyKhataTokens.semantic.success
-  val emptyTrack = MaterialTheme.colorScheme.surfaceVariant
-
-  Canvas(
-    modifier = modifier
-      .fillMaxWidth()
-      .height(10.dp)
-      .clip(CircleShape),
+  val colors = LedgerTokens.colors
+  Surface(
+    color = MaterialTheme.colorScheme.surface,
+    modifier = modifier.fillMaxWidth(),
   ) {
-    val bg = if (animated == 0f) emptyTrack else trackColor
-    drawRoundRect(
-      color = bg,
-      cornerRadius = CornerRadius(size.height / 2f, size.height / 2f),
-    )
-    if (animated > 0f) {
-      drawRoundRect(
-        color = fillColor,
-        size = Size(width = (size.width * animated).coerceAtLeast(size.height), height = size.height),
-        cornerRadius = CornerRadius(size.height / 2f, size.height / 2f),
+    Column {
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        val inPreview = LocalInspectionMode.current
+        if (inPreview) {
+          Image(
+            painter = painterResource(R.drawable.ic_stockledger_mark),
+            contentDescription = "StockLedger logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+              .size(38.dp)
+              .clip(RoundedCornerShape(10.dp)),
+          )
+        } else {
+          AsyncImage(
+            model = R.drawable.ic_stockledger_mark,
+            contentDescription = "StockLedger logo",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+              .size(38.dp)
+              .clip(RoundedCornerShape(10.dp)),
+          )
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+          Text(
+            text = "StockLedger",
+            fontFamily = DisplaySans,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+          Text(
+            text = businessName.ifBlank { "মাল কেনার খাতা • Offline" },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        }
+        Surface(
+          shape = RoundedCornerShape(99.dp),
+          color = colors.accentSoft,
+          border = BorderStroke(1.dp, colors.accentBorder),
+        ) {
+          Text(
+            text = "OFFLINE",
+            fontFamily = JetBrainsMono,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            color = colors.accentText,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+          )
+        }
+        Spacer(Modifier.width(4.dp))
+        IconButton(
+          onClick = onToggleTheme,
+          modifier = Modifier.testTag("toggle_theme_button"),
+        ) {
+          Icon(
+            imageVector = if (darkTheme) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+            contentDescription = if (darkTheme) "Switch to light mode" else "Switch to dark mode",
+            tint = MaterialTheme.colorScheme.onSurface,
+          )
+        }
+      }
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(1.dp)
+          .background(colors.borderSubtle),
       )
     }
   }
 }
 
 @Composable
-fun MonthlySpendChart(
-  points: List<MonthlySpendPoint>,
+fun FormulaSummaryStrip(
+  stats: PurchaseEntryStats,
   currencySymbol: String,
   modifier: Modifier = Modifier,
 ) {
-  val maxVal = (points.maxOfOrNull { it.amount } ?: 0.0).coerceAtLeast(1.0)
-  val barColor = MaterialTheme.colorScheme.primary
-  val emptyColor = MaterialTheme.colorScheme.surfaceVariant
-
-  Column(modifier = modifier.fillMaxWidth()) {
-    Canvas(
-      modifier = Modifier
-        .fillMaxWidth()
-        .height(110.dp),
-    ) {
-      if (points.isEmpty()) return@Canvas
-      val count = points.size
-      val spacing = 14.dp.toPx()
-      val barWidth = ((size.width - spacing * (count - 1)) / count).coerceAtLeast(8f)
-      points.forEachIndexed { idx, pt ->
-        val x = idx * (barWidth + spacing)
-        val fraction = (pt.amount / maxVal).toFloat().coerceIn(0f, 1f)
-        val barHeight = if (pt.amount > 0.0) (size.height * fraction).coerceAtLeast(8.dp.toPx()) else 6.dp.toPx()
-        val y = size.height - barHeight
-        drawRoundRect(
-          color = if (pt.amount > 0.0) barColor.copy(alpha = 0.85f) else emptyColor,
-          topLeft = Offset(x, y),
-          size = Size(barWidth, barHeight),
-          cornerRadius = CornerRadius(8.dp.toPx(), 8.dp.toPx()),
+  val colors = LedgerTokens.colors
+  Surface(
+    shape = RoundedCornerShape(12.dp),
+    color = colors.mutedSurface,
+    border = BorderStroke(1.dp, colors.borderSubtle),
+    modifier = modifier.fillMaxWidth(),
+  ) {
+    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        MiniStat(
+          label = "মালের মোট",
+          value = formatMoney(stats.itemsTotal, currencySymbol),
+          modifier = Modifier.weight(1f),
+        )
+        MiniStat(
+          label = "অন্যান্য খরচ",
+          value = formatMoney(stats.totalExpenses, currencySymbol),
+          modifier = Modifier.weight(1f),
+        )
+        MiniStat(
+          label = "ছাড় / কম",
+          value = if (stats.discount > 0.0) "−${formatMoney(stats.discount, currencySymbol)}" else formatMoney(0.0, currencySymbol),
+          valueColor = if (stats.discount > 0.0) colors.discountText else MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.weight(1f),
         )
       }
-    }
-    Spacer(modifier = Modifier.height(6.dp))
-    Row(
-      modifier = Modifier.fillMaxWidth(),
-      horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-      points.forEach { pt ->
-        Column(
-          horizontalAlignment = Alignment.CenterHorizontally,
-          modifier = Modifier.weight(1f),
-        ) {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .height(1.dp)
+          .background(colors.borderSubtle),
+      )
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Column {
           Text(
-            text = pt.label,
-            style = MaterialTheme.typography.labelSmall,
+            text = "নিট সর্বমোট",
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.moneyText,
+          )
+          Text(
+            text = "মাল + খরচ − ছাড়",
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
-          if (pt.amount > 0.0) {
-            Text(
-              text = formatCurrency(pt.amount, currencySymbol).take(7),
-              style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
-              color = MaterialTheme.colorScheme.onSurface,
-              maxLines = 1,
-            )
-          }
+        }
+        Surface(
+          shape = RoundedCornerShape(10.dp),
+          color = colors.moneyBg,
+          border = BorderStroke(1.dp, colors.moneyBorder),
+        ) {
+          Text(
+            text = formatMoney(stats.finalTotal, currencySymbol),
+            fontFamily = JetBrainsMono,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = colors.moneyText,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+          )
         }
       }
     }
@@ -286,98 +225,88 @@ fun MonthlySpendChart(
 }
 
 @Composable
-fun SectionHeader(
-  title: String,
-  actionLabel: String? = null,
-  onAction: (() -> Unit)? = null,
+fun MiniStat(
+  label: String,
+  value: String,
+  modifier: Modifier = Modifier,
+  valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-  Row(
-    modifier = Modifier.fillMaxWidth(),
-    verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.SpaceBetween,
-  ) {
+  Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
     Text(
-      text = title,
-      style = MaterialTheme.typography.titleMedium,
-      color = MaterialTheme.colorScheme.onBackground,
+      text = label,
+      style = MaterialTheme.typography.bodySmall,
+      color = MaterialTheme.colorScheme.onSurfaceVariant,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
     )
-    if (actionLabel != null && onAction != null) {
-      Surface(
-        onClick = onAction,
-        shape = RoundedCornerShape(8.dp),
-        color = Color.Transparent,
-      ) {
-        Text(
-          text = actionLabel,
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-        )
-      }
-    }
+    Text(
+      text = value,
+      fontFamily = JetBrainsMono,
+      fontWeight = FontWeight.SemiBold,
+      fontSize = 13.sp,
+      color = valueColor,
+      maxLines = 1,
+      overflow = TextOverflow.Ellipsis,
+    )
   }
 }
 
 @Composable
-fun EmptyStateCard(
-  icon: ImageVector,
+fun EmptyLedgerCard(
   title: String,
   subtitle: String,
   actionLabel: String? = null,
   onAction: (() -> Unit)? = null,
+  modifier: Modifier = Modifier,
 ) {
+  val colors = LedgerTokens.colors
   Surface(
-    shape = RoundedCornerShape(18.dp),
+    shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, KroyKhataTokens.semantic.border),
-    modifier = Modifier.fillMaxWidth(),
+    border = BorderStroke(1.dp, colors.borderSubtle),
+    modifier = modifier.fillMaxWidth(),
   ) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(24.dp),
+        .padding(horizontal = 24.dp, vertical = 32.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
+      verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Surface(
         shape = RoundedCornerShape(14.dp),
-        color = KroyKhataTokens.semantic.warningContainer,
+        color = colors.accentSoft,
         modifier = Modifier.size(52.dp),
       ) {
         Box(contentAlignment = Alignment.Center) {
           Icon(
-            imageVector = icon,
+            imageVector = Icons.Rounded.ReceiptLong,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
+            tint = colors.accentText,
             modifier = Modifier.size(26.dp),
           )
         }
       }
-      Spacer(modifier = Modifier.height(12.dp))
       Text(
         text = title,
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
         color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
       )
-      Spacer(modifier = Modifier.height(4.dp))
       Text(
         text = subtitle,
-        style = MaterialTheme.typography.bodySmall,
+        style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
       )
       if (actionLabel != null && onAction != null) {
-        Spacer(modifier = Modifier.height(14.dp))
-        Surface(
+        Spacer(Modifier.height(4.dp))
+        Button(
           onClick = onAction,
-          shape = RoundedCornerShape(12.dp),
-          color = MaterialTheme.colorScheme.primary,
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+          modifier = Modifier.testTag("empty_state_action_button"),
         ) {
-          Text(
-            text = actionLabel,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onPrimary,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
-          )
+          Text(actionLabel)
         }
       }
     }
@@ -385,43 +314,69 @@ fun EmptyStateCard(
 }
 
 @Composable
-fun MetricPill(
-  label: String,
-  value: String,
-  accent: Color,
-  modifier: Modifier = Modifier,
+fun ConfirmActionDialog(
+  title: String,
+  message: String,
+  confirmLabel: String,
+  isDanger: Boolean = false,
+  onConfirm: () -> Unit,
+  onDismiss: () -> Unit,
 ) {
-  Surface(
-    shape = RoundedCornerShape(14.dp),
-    color = KroyKhataTokens.semantic.cardElevated,
-    border = BorderStroke(1.dp, accent.copy(alpha = 0.25f)),
-    modifier = modifier,
-  ) {
-    Column(modifier = Modifier.padding(12.dp)) {
-      Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-          modifier = Modifier
-            .size(8.dp)
-            .clip(CircleShape)
-            .background(accent),
-        )
-        Spacer(modifier = Modifier.width(6.dp))
-        Text(
-          text = label,
-          style = MaterialTheme.typography.labelMedium,
-          color = MaterialTheme.colorScheme.onSurfaceVariant,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-        )
+  val colors = LedgerTokens.colors
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(title, style = MaterialTheme.typography.titleMedium) },
+    text = { Text(message, style = MaterialTheme.typography.bodyMedium) },
+    confirmButton = {
+      Button(
+        onClick = {
+          onConfirm()
+          onDismiss()
+        },
+        colors = ButtonDefaults.buttonColors(
+          containerColor = if (isDanger) colors.dangerText else MaterialTheme.colorScheme.primary,
+          contentColor = Color.White,
+        ),
+        modifier = Modifier.testTag("confirm_dialog_button"),
+      ) {
+        Text(confirmLabel)
       }
-      Spacer(modifier = Modifier.height(6.dp))
-      Text(
-        text = value,
-        style = MaterialTheme.typography.titleMedium.copy(fontFamily = JetBrainsMono),
-        color = accent,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-      )
-    }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text("Cancel")
+      }
+    },
+  )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LedgerDatePickerDialog(
+  initialDateMillis: Long,
+  onDateSelected: (Long) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val state = rememberDatePickerState(initialSelectedDateMillis = initialDateMillis)
+  DatePickerDialog(
+    onDismissRequest = onDismiss,
+    confirmButton = {
+      TextButton(
+        onClick = {
+          state.selectedDateMillis?.let(onDateSelected)
+          onDismiss()
+        },
+        modifier = Modifier.testTag("date_picker_confirm"),
+      ) {
+        Text("Select")
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text("Cancel")
+      }
+    },
+  ) {
+    DatePicker(state = state)
   }
 }

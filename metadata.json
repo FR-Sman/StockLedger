@@ -1,6 +1,6 @@
 {
-  "name": "KroyKhata",
-  "description": "Wholesale buyer purchase ledger to manage suppliers, orders, payments, dues, and one-tap local & cloud auto-backup.",
+  "name": "StockLedger",
+  "description": "100% offline wholesale purchase ledger (মাল কেনার খাতা) with item-wise QTY x Rate calculation, expenses, discounts, company & rate history reports, Recycle Bin, and JSON backup saved to Documents/StockLedger.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
