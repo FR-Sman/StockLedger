@@ -264,10 +264,14 @@ fun FormulaSummaryStrip(
     modifier = modifier.fillMaxWidth(),
   ) {
     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-      LedgerKvRow("Items", formatMoney(stats.itemsTotal, currencySymbol))
-      LedgerKvRow("Expenses", formatMoney(stats.totalExpenses, currencySymbol))
+      if (stats.totalQty > 0.0) {
+        LedgerKvRow("মোট সংখ্যা (QTY)", com.example.data.local.formatNumber(stats.totalQty))
+        LedgerKvRow("গড় দর (Avg Rate)", formatMoney(stats.avgPrice, currencySymbol))
+      }
+      LedgerKvRow("মালের মোট (Items)", formatMoney(stats.itemsTotal, currencySymbol))
+      LedgerKvRow("অন্যান্য খরচ (Expenses)", formatMoney(stats.totalExpenses, currencySymbol))
       LedgerKvRow(
-        "Discount",
+        "ছাড় / কম (Discount)",
         if (stats.discount > 0.0) "−${formatMoney(stats.discount, currencySymbol)}" else formatMoney(0.0, currencySymbol),
         valueColor = if (stats.discount > 0.0) colors.discountText else MaterialTheme.colorScheme.onSurfaceVariant,
       )
@@ -277,7 +281,7 @@ fun FormulaSummaryStrip(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
       ) {
-        Text("Net Total", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text("নিট সর্বমোট (Net Total)", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Text(
           text = formatMoney(stats.finalTotal, currencySymbol),
           fontFamily = JetBrainsMono,

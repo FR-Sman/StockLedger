@@ -54,6 +54,8 @@ import com.example.data.local.PurchaseEntry
 import com.example.data.local.QUICK_ITEM_PRESETS
 import com.example.data.local.formatMoney
 import com.example.data.local.formatNumber
+import com.example.data.local.normalizeLedgerDigits
+import com.example.data.local.parseLedgerNumber
 import com.example.ui.components.FormulaSummaryStrip
 import com.example.ui.components.LedgerDatePickerDialog
 import com.example.ui.theme.JetBrainsMono
@@ -86,6 +88,37 @@ fun EntryViewSection(
         border = BorderStroke(1.dp, colors.borderSubtle),
       ) {
         Column(modifier = Modifier.fillMaxWidth()) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Text(
+              text = "মাল (Item)",
+              fontFamily = JetBrainsMono,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.weight(1.2f),
+            )
+            Text(
+              text = "QTY × দর",
+              fontFamily = JetBrainsMono,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+              modifier = Modifier.weight(1f),
+            )
+            Text(
+              text = "মোট",
+              fontFamily = JetBrainsMono,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
+          HorizontalDivider(color = colors.borderSubtle)
           filledItems.forEachIndexed { idx, item ->
             Row(
               modifier = Modifier
@@ -234,9 +267,9 @@ fun EntryEditSection(
     entry.copy(
       supplier = supplier,
       dateMillis = dateMillis,
-      discount = discountText.toDoubleOrNull()?.coerceAtLeast(0.0) ?: 0.0,
-      items = items.map { LineItem(it.name, it.qty.toDoubleOrNull(), it.price.toDoubleOrNull()) },
-      expenses = expenses.map { ExpenseItem(it.name, it.price.toDoubleOrNull()) },
+      discount = parseLedgerNumber(discountText)?.coerceAtLeast(0.0) ?: 0.0,
+      items = items.map { LineItem(it.name, parseLedgerNumber(it.qty), parseLedgerNumber(it.price)) },
+      expenses = expenses.map { ExpenseItem(it.name, parseLedgerNumber(it.price)) },
     )
   }
 
@@ -339,7 +372,9 @@ fun EntryEditSection(
     }
 
     items.forEachIndexed { idx, row ->
-      val lineTotal = (row.qty.toDoubleOrNull() ?: 0.0) * (row.price.toDoubleOrNull() ?: 0.0)
+      val qtyVal = parseLedgerNumber(row.qty) ?: 0.0
+      val rateVal = parseLedgerNumber(row.price) ?: 0.0
+      val lineTotal = if (qtyVal > 0.0 && rateVal > 0.0) qtyVal * rateVal else 0.0
       Surface(
         shape = RoundedCornerShape(8.dp),
         color = colors.mutedSurface,
@@ -353,7 +388,7 @@ fun EntryEditSection(
                 items[idx] = row.copy(name = it)
                 editTick++
               },
-              label = { Text("Item") },
+              label = { Text("মাল (Item)") },
               singleLine = true,
               modifier = Modifier.weight(1f),
             )
@@ -377,7 +412,7 @@ fun EntryEditSection(
                 items[idx] = row.copy(qty = sanitizeDecimal(it))
                 editTick++
               },
-              label = { Text("QTY") },
+              label = { Text("QTY (সংখ্যা)") },
               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
               singleLine = true,
               modifier = Modifier.weight(1f),
@@ -389,7 +424,7 @@ fun EntryEditSection(
                 items[idx] = row.copy(price = sanitizeDecimal(it))
                 editTick++
               },
-              label = { Text("Rate") },
+              label = { Text("দর (Rate)") },
               keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
               singleLine = true,
               modifier = Modifier.weight(1f),
@@ -397,7 +432,7 @@ fun EntryEditSection(
           }
           Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             Text(
-              text = formatMoney(lineTotal, currencySymbol),
+              text = "মোট: ${formatMoney(lineTotal, currencySymbol)}",
               fontFamily = JetBrainsMono,
               fontSize = 12.sp,
               fontWeight = FontWeight.SemiBold,
@@ -432,7 +467,7 @@ fun EntryEditSection(
             expenses[idx] = row.copy(name = it)
             editTick++
           },
-          label = { Text("Expense") },
+          label = { Text("খরচ (Expense)") },
           singleLine = true,
           modifier = Modifier.weight(1.2f),
         )
@@ -442,7 +477,7 @@ fun EntryEditSection(
             expenses[idx] = row.copy(price = sanitizeDecimal(it))
             editTick++
           },
-          label = { Text("Amount") },
+          label = { Text("টাকা (Amount)") },
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
           singleLine = true,
           modifier = Modifier.weight(0.9f),
@@ -473,7 +508,7 @@ fun EntryEditSection(
     OutlinedTextField(
       value = discountText,
       onValueChange = { discountText = sanitizeDecimal(it) },
-      label = { Text("Discount ($currencySymbol)") },
+      label = { Text("ছাড় / কম (Discount $currencySymbol)") },
       keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
       singleLine = true,
       modifier = Modifier
@@ -510,7 +545,8 @@ fun EntryEditSection(
 }
 
 private fun sanitizeDecimal(raw: String): String {
-  val filtered = raw.filter { it.isDigit() || it == '.' }
+  val normalized = normalizeLedgerDigits(raw)
+  val filtered = normalized.filter { it in '0'..'9' || it == '.' }
   val dotIndex = filtered.indexOf('.')
   return if (dotIndex == -1) filtered else {
     filtered.substring(0, dotIndex + 1) + filtered.substring(dotIndex + 1).replace(".", "")

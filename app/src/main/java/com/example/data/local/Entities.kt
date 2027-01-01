@@ -128,16 +128,44 @@ data class SavedBackupFile(
   val isPublicDocuments: Boolean,
 )
 
+fun normalizeLedgerDigits(raw: String): String {
+  val sb = StringBuilder(raw.length)
+  for (ch in raw) {
+    sb.append(
+      when (ch) {
+        in '০'..'৯' -> ('0' + (ch - '০'))
+        else -> ch
+      },
+    )
+  }
+  return sb.toString()
+}
+
+fun parseLedgerNumber(raw: String): Double? {
+  val normalized = normalizeLedgerDigits(raw).trim()
+  if (normalized.isEmpty()) return null
+  return normalized.toDoubleOrNull()?.takeIf { it.isFinite() }
+}
+
 fun formatMoney(amount: Double, symbol: String = "৳"): String {
-  val abs = kotlin.math.abs(amount)
-  val df = if (abs % 1.0 == 0.0) DecimalFormat("#,##0") else DecimalFormat("#,##0.##")
-  return if (amount < 0.0) "−$symbol ${df.format(abs)}" else "$symbol ${df.format(abs)}"
+  val safe = if (amount.isFinite()) amount else 0.0
+  val abs = kotlin.math.abs(safe)
+  val rounded = kotlin.math.round(abs * 100.0) / 100.0
+  val df = if (rounded % 1.0 == 0.0) DecimalFormat("#,##0") else DecimalFormat("#,##0.##")
+  df.roundingMode = java.math.RoundingMode.HALF_UP
+  return if (safe < -0.004) "−$symbol ${df.format(rounded)}" else "$symbol ${df.format(rounded)}"
 }
 
 fun formatNumber(value: Double?): String {
-  if (value == null) return ""
-  return if (value % 1.0 == 0.0) value.toLong().toString()
-  else DecimalFormat("0.##").format(value)
+  if (value == null || !value.isFinite()) return ""
+  val rounded = kotlin.math.round(value * 100.0) / 100.0
+  return if (rounded % 1.0 == 0.0) {
+    rounded.toLong().toString()
+  } else {
+    val df = DecimalFormat("0.##")
+    df.roundingMode = java.math.RoundingMode.HALF_UP
+    df.format(rounded)
+  }
 }
 
 fun formatDateShort(millis: Long): String =

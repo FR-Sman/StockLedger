@@ -300,11 +300,19 @@ private fun computeReportAggregate(entries: List<PurchaseEntry>): ReportAggregat
   val rateHistories = rateMap.map { (key, logs) ->
     val sortedLogs = logs.sortedByDescending { it.dateMillis }
     val rates = sortedLogs.map { it.rate }
+    val qtyWithRate = sortedLogs.filter { it.qty > 0.0 }.sumOf { it.qty }
+    val weightedAvg = if (qtyWithRate > 0.0) {
+      sortedLogs.filter { it.qty > 0.0 }.sumOf { it.qty * it.rate } / qtyWithRate
+    } else if (rates.isNotEmpty()) {
+      rates.average()
+    } else {
+      0.0
+    }
     ItemRateHistory(
       itemName = itemLabelMap[key] ?: key,
       minRate = rates.minOrNull() ?: 0.0,
       maxRate = rates.maxOrNull() ?: 0.0,
-      avgRate = if (rates.isNotEmpty()) rates.average() else 0.0,
+      avgRate = weightedAvg,
       lastRate = sortedLogs.firstOrNull()?.rate ?: 0.0,
       logs = sortedLogs,
     )
